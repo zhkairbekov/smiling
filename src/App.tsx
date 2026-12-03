@@ -15,6 +15,7 @@ import { CustomCursor } from './components/CustomCursor';
 import { LoadingAnimation } from './components/LoadingAnimation';
 import {
   ACTOR_DATA,
+  PREVIEW_ACTOR_DATA,
   hasAnyProfileData,
   hasAnyWorksData,
 } from './data/actor';
@@ -28,8 +29,13 @@ export function App() {
   const [showreelOpen, setShowreelOpen] = useState(false);
   const lenisRef = useRef<Lenis | null>(null);
 
-  const showProfile = hasAnyProfileData(ACTOR_DATA);
-  const showWorks = hasAnyWorksData(ACTOR_DATA);
+  const isPreviewMode =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('preview') === '1';
+
+  const activeActorData = isPreviewMode ? PREVIEW_ACTOR_DATA : ACTOR_DATA;
+  const showProfile = hasAnyProfileData(activeActorData);
+  const showWorks = hasAnyWorksData(activeActorData);
 
   const handleIntroComplete = useCallback(() => {
     setIntroDone(true);
@@ -107,13 +113,13 @@ export function App() {
           onScrollToSection={handleScrollToSection}
         />
         <About />
-        <ActorProfile data={ACTOR_DATA} />
+        <ActorProfile data={activeActorData} />
         <Showreel
           isOpen={showreelOpen}
           onOpen={() => setShowreelOpen(true)}
           onClose={() => setShowreelOpen(false)}
         />
-        <SelectedWorks works={ACTOR_DATA.works} />
+        <SelectedWorks works={activeActorData.works} />
         <Gallery />
         <Contact />
       </main>

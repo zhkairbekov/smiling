@@ -129,8 +129,8 @@ export const ACTOR_DATA: ActorProfileData = {
     // weightKg: 72,
     // clothingSize: 'M',
     // shoeSize: '42',
-    // eyeColor: 'Dark Brown',
-    // hairColor: 'Black',
+    eyeColor: 'Dark Brown',
+    hairColor: 'Black',
   },
 
   languages: {
@@ -320,3 +320,74 @@ export function hasAnyProfileData(data: ActorProfileData): boolean {
 export function hasAnyWorksData(data: ActorProfileData): boolean {
   return getVisibleWorks(data.works).length > 0;
 }
+
+/**
+ * Preview-only dataset activated strictly via `?preview=1` URL parameter
+ * so the full layout of Profile, Education, and Selected Works can be inspected
+ * visually without publishing unverified data on the main site.
+ */
+export const PREVIEW_ACTOR_DATA: ActorProfileData = {
+  physical: {
+    heightCm: 180,
+    weightKg: 72,
+    clothingSize: 'M / 48',
+    shoeSize: '42 EU',
+    eyeColor: 'Dark Brown',
+    hairColor: 'Black',
+  },
+  languages: {
+    languages: [
+      { language: 'Kazakh', proficiency: 'Native' },
+      { language: 'Russian', proficiency: 'Native' },
+      { language: 'English', proficiency: 'Conversational' },
+    ],
+    accents: ['Central Asian', 'Eastern European'],
+  },
+  skills: {
+    vocals: ['Baritone'],
+    dance: ['Contemporary'],
+    sports: ['Boxing', 'Running'],
+    stunts: ['Stage Combat'],
+    driving: ['Category B'],
+    other: ['Improvisation'],
+  },
+  works: [
+    {
+      id: 'preview-1',
+      year: 2025,
+      title: 'SAMPLE SHORT FILM',
+      role: 'Lead (Preview)',
+      format: 'Short Film',
+      director: 'Director Name',
+      description:
+        'Пример отображения расширенного описания проекта. Замените на реальные проекты в src/data/actor.ts.',
+    },
+    {
+      id: 'preview-2',
+      year: 2024,
+      title: 'SAMPLE THEATRE PRODUCTION',
+      role: 'Supporting (Preview)',
+      format: 'Theatre',
+      director: 'Stage Director',
+    },
+  ],
+  education: {
+    entries: [
+      {
+        id: 'preview-edu-1',
+        institution: 'Acting Studio (Preview)',
+        course: 'Acting for Camera & Improvisation',
+        specialization: 'Screen Acting',
+        year: '2024',
+      },
+    ],
+    additionalTraining: [
+      {
+        id: 'preview-train-1',
+        title: 'Scene Study & Audition Intensive (Preview)',
+        year: '2025',
+      },
+    ],
+  },
+  contacts: ACTOR_DATA.contacts,
+};
