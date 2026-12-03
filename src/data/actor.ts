@@ -13,7 +13,14 @@ export type WorkFormat =
   | 'Theatre'
   | 'Commercial'
   | 'Music Video'
-  | 'Other';
+  | 'Other'
+  | 'Кино'
+  | 'Сериал'
+  | 'Короткий метр'
+  | 'Театр'
+  | 'Реклама'
+  | 'Клип'
+  | 'Другое';
 
 export const WORK_FORMAT_LABELS: Record<WorkFormat, string> = {
   Film: 'Кино',
@@ -23,6 +30,13 @@ export const WORK_FORMAT_LABELS: Record<WorkFormat, string> = {
   Commercial: 'Реклама',
   'Music Video': 'Клип',
   Other: 'Другое',
+  Кино: 'Кино',
+  Сериал: 'Сериал',
+  'Короткий метр': 'Короткий метр',
+  Театр: 'Театр',
+  Реклама: 'Реклама',
+  Клип: 'Клип',
+  Другое: 'Другое',
 };
 
 export interface PhysicalCharacteristics {
@@ -70,10 +84,13 @@ export interface ActorWork {
   format: WorkFormat;
   director?: string;
   description?: string;
-  /** Path to real project poster (e.g. "/media/works/poster.webp") */
+  /** Path to real project poster (e.g. "/works/koba-poster.jpg" or "/media/bi-group.jpg") */
   poster?: string;
   /** Path to real behind-the-scenes or still photo */
   still?: string;
+  /** Local video file in /public/works/ (e.g. "/works/koba-2.mp4") — opens in custom modal player */
+  video?: string;
+  /** External video URL (opens in new tab) OR local path in /public/works/ (opens in modal player) */
   trailerUrl?: string;
   projectUrl?: string;
 }
@@ -145,7 +162,7 @@ export const ACTOR_DATA: ActorProfileData = {
 
   languages: {
     languages: [
-      { language: 'Русский', proficiency: 'Native' },
+      { language: 'Русский', proficiency: 'Родной' },
       { language: 'Английский', proficiency: 'А2' },
     ],
     accents: [],
@@ -153,7 +170,7 @@ export const ACTOR_DATA: ActorProfileData = {
 
   skills: {
     vocals: [],
-    dance: ['Танцевальный коллектив "Ажар" г.Омск'],
+    dance: ['казахские народные, русские народные, современка'],
     sports: ['Кикбоксинг, бокс'],
     stunts: [],
     driving: ['Вождение авто'],
@@ -309,6 +326,46 @@ export function getVisibleWorks(works: ActorWork[]): ActorWork[] {
   return works.filter(
     (w) => hasText(w.title) && hasText(w.year) && hasText(w.role)
   );
+}
+
+const isExternalUrl = (value: string): boolean =>
+  /^https?:\/\//i.test(value.trim());
+
+/** Normalizes paths like "/public/works/video.mp4" or "works/video.mp4" to "/works/video.mp4" */
+export function normalizePublicPath(raw?: string): string | undefined {
+  if (!hasText(raw)) return undefined;
+  const trimmed = raw!.trim();
+  if (isExternalUrl(trimmed)) return trimmed;
+  const withoutPublic = trimmed.replace(/^\/?public(?=\/)/i, '');
+  return withoutPublic.startsWith('/') ? withoutPublic : `/${withoutPublic}`;
+}
+
+export function resolveWorkVideo(work: ActorWork): {
+  localVideoSrc?: string;
+  externalVideoUrl?: string;
+} {
+  const videoField = work.video?.trim();
+  const trailerField = work.trailerUrl?.trim();
+
+  if (videoField) {
+    if (isExternalUrl(videoField)) {
+      return { externalVideoUrl: videoField };
+    }
+    return {
+      localVideoSrc: normalizePublicPath(videoField),
+      externalVideoUrl:
+        trailerField && isExternalUrl(trailerField) ? trailerField : undefined,
+    };
+  }
+
+  if (trailerField) {
+    if (isExternalUrl(trailerField)) {
+      return { externalVideoUrl: trailerField };
+    }
+    return { localVideoSrc: normalizePublicPath(trailerField) };
+  }
+
+  return {};
 }
 
 export function getVisibleEducation(edu: EducationAndTraining) {

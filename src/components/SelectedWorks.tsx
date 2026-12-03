@@ -1,12 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight, Film } from 'lucide-react';
+import { ArrowUpRight, Film, Play } from 'lucide-react';
 import {
   type ActorWork,
   WORK_FORMAT_LABELS,
   getVisibleWorks,
+  normalizePublicPath,
+  resolveWorkVideo,
 } from '../data/actor';
+import { VideoModal } from './VideoModal';
 import { useReducedMotion } from '../hooks/useMotionPrefs';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -15,10 +18,19 @@ interface SelectedWorksProps {
   works: ActorWork[];
 }
 
+interface ActiveModalVideo {
+  src: string;
+  title: string;
+  subtitle?: string;
+  poster?: string;
+}
+
 export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [failedMedia, setFailedMedia] = useState<Record<string, boolean>>({});
+  const [modalVideo, setModalVideo] = useState<ActiveModalVideo | null>(null);
   const reducedMotion = useReducedMotion();
 
   const visibleWorks = getVisibleWorks(works);
@@ -53,179 +65,256 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
   if (visibleWorks.length === 0) return null;
 
   return (
-    <section
-      id="works"
-      ref={sectionRef}
-      className="relative w-full border-t border-white/[0.06] bg-[#080808] py-24 sm:py-32 lg:py-40"
-    >
-      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-        <div className="js-work-reveal mb-14 sm:mb-20">
-          <p className="mb-4 text-[11px] font-medium tracking-[0.26em] text-[#B9A58A] uppercase">
-            КИНО / СЕРИАЛЫ / ТЕАТР / РЕКЛАМА
-          </p>
-          <h2 className="font-display text-[clamp(2.4rem,6vw,4.75rem)] font-light leading-[0.95] tracking-[-0.025em] text-[#F5F5F5]">
-            ИЗБРАННЫЕ РАБОТЫ
-          </h2>
-        </div>
+    <>
+      <section
+        id="works"
+        ref={sectionRef}
+        className="relative w-full border-t border-white/[0.06] bg-[#080808] py-24 sm:py-32 lg:py-40"
+      >
+        <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
+          <div className="js-work-reveal mb-14 sm:mb-20">
+            <p className="mb-4 text-[11px] font-medium tracking-[0.26em] text-[#B9A58A] uppercase">
+              КИНО / СЕРИАЛЫ / ТЕАТР / РЕКЛАМА
+            </p>
+            <h2 className="font-display text-[clamp(2.4rem,6vw,4.75rem)] font-light leading-[0.95] tracking-[-0.025em] text-[#F5F5F5]">
+              ИЗБРАННЫЕ РАБОТЫ
+            </h2>
+          </div>
 
-        {/* Cinema Credits List */}
-        <div className="border-t border-white/[0.08]">
-          {visibleWorks.map((work) => {
-            const previewMedia = work.poster || work.still;
-            const hasExtra = Boolean(
-              work.description ||
-                previewMedia ||
-                work.trailerUrl ||
-                work.projectUrl
-            );
-            const isExpanded = expandedId === work.id;
-            const isDimmed = hoveredId !== null && hoveredId !== work.id;
+          {/* Cinema Credits List */}
+          <div className="border-t border-white/[0.08]">
+            {visibleWorks.map((work) => {
+              const previewMedia = normalizePublicPath(work.poster || work.still);
+              const showPreviewMedia = Boolean(previewMedia && !failedMedia[work.id]);
+              const { localVideoSrc, externalVideoUrl } = resolveWorkVideo(work);
+              const hasExtra = Boolean(
+                work.description ||
+                  showPreviewMedia ||
+                  localVideoSrc ||
+                  externalVideoUrl ||
+                  work.projectUrl
+              );
+              const isExpanded = expandedId === work.id;
+              const isDimmed = hoveredId !== null && hoveredId !== work.id;
 
-            return (
-              <article
-                key={work.id}
-                onMouseEnter={() => setHoveredId(work.id)}
-                onMouseLeave={() => setHoveredId(null)}
-                className={`js-work-reveal relative border-b border-white/[0.08] transition-opacity duration-300 ${
-                  isDimmed ? 'md:opacity-55' : 'opacity-100'
-                }`}
-              >
-                <div
-                  onClick={() => {
-                    if (hasExtra) {
-                      setExpandedId((prev) => (prev === work.id ? null : work.id));
-                    }
-                  }}
-                  role={hasExtra ? 'button' : undefined}
-                  tabIndex={hasExtra ? 0 : undefined}
-                  aria-expanded={hasExtra ? isExpanded : undefined}
-                  onKeyDown={(e) => {
-                    if (hasExtra && (e.key === 'Enter' || e.key === ' ')) {
-                      e.preventDefault();
-                      setExpandedId((prev) => (prev === work.id ? null : work.id));
-                    }
-                  }}
-                  data-cursor={hasExtra ? 'ДЕТАЛИ' : undefined}
-                  className={`group grid grid-cols-1 gap-4 py-7 transition-[background-color] duration-300 sm:py-9 lg:grid-cols-12 lg:items-baseline lg:gap-8 ${
-                    hasExtra ? 'cursor-pointer' : ''
+              const openLocalVideo = () => {
+                if (!localVideoSrc) return;
+                setModalVideo({
+                  src: localVideoSrc,
+                  title: work.title,
+                  subtitle: `${work.year} — ${WORK_FORMAT_LABELS[work.format] ?? work.format}`,
+                  poster: showPreviewMedia ? previewMedia : undefined,
+                });
+              };
+
+              return (
+                <article
+                  key={work.id}
+                  onMouseEnter={() => setHoveredId(work.id)}
+                  onMouseLeave={() => setHoveredId(null)}
+                  className={`js-work-reveal relative border-b border-white/[0.08] transition-opacity duration-300 ${
+                    isDimmed ? 'md:opacity-55' : 'opacity-100'
                   }`}
                 >
-                  {/* Year + Title */}
-                  <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-6 lg:col-span-6">
-                    <span className="shrink-0 text-xs font-medium tracking-[0.22em] text-[#B9A58A]">
-                      {work.year}
-                    </span>
-                    <h3 className="font-display text-2xl font-light tracking-[-0.015em] text-[#F5F5F5] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1.5 sm:text-3xl">
-                      {work.title}
-                    </h3>
-                  </div>
-
-                  {/* Role / Format / Director */}
-                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:col-span-5">
-                    <div>
-                      <span className="block text-[10px] tracking-[0.22em] text-[#858585] uppercase">
-                        Роль
+                  <div
+                    onClick={() => {
+                      if (hasExtra) {
+                        setExpandedId((prev) =>
+                          prev === work.id ? null : work.id
+                        );
+                      }
+                    }}
+                    role={hasExtra ? 'button' : undefined}
+                    tabIndex={hasExtra ? 0 : undefined}
+                    aria-expanded={hasExtra ? isExpanded : undefined}
+                    onKeyDown={(e) => {
+                      if (hasExtra && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        setExpandedId((prev) =>
+                          prev === work.id ? null : work.id
+                        );
+                      }
+                    }}
+                    data-cursor={hasExtra ? 'ДЕТАЛИ' : undefined}
+                    className={`group grid grid-cols-1 gap-4 py-7 transition-[background-color] duration-300 sm:py-9 lg:grid-cols-12 lg:items-baseline lg:gap-8 ${
+                      hasExtra ? 'cursor-pointer' : ''
+                    }`}
+                  >
+                    {/* Year + Title */}
+                    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-6 lg:col-span-6">
+                      <span className="shrink-0 text-xs font-medium tracking-[0.22em] text-[#B9A58A]">
+                        {work.year}
                       </span>
-                      <span className="mt-1 block text-sm font-light text-[#F5F5F5]/90">
-                        {work.role}
-                      </span>
+                      <h3 className="font-display text-2xl font-light tracking-[-0.015em] text-[#F5F5F5] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1.5 sm:text-3xl">
+                        {work.title}
+                      </h3>
                     </div>
 
-                    <div>
-                      <span className="block text-[10px] tracking-[0.22em] text-[#858585] uppercase">
-                        Формат
-                      </span>
-                      <span className="mt-1 block text-sm font-light text-[#F5F5F5]/85">
-                        {WORK_FORMAT_LABELS[work.format] ?? work.format}
-                      </span>
-                    </div>
-
-                    {work.director && (
-                      <div className="col-span-2 sm:col-span-1">
+                    {/* Role / Format / Director */}
+                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:col-span-5">
+                      <div>
                         <span className="block text-[10px] tracking-[0.22em] text-[#858585] uppercase">
-                          Режиссёр
+                          Роль
+                        </span>
+                        <span className="mt-1 block text-sm font-light text-[#F5F5F5]/90">
+                          {work.role}
+                        </span>
+                      </div>
+
+                      <div>
+                        <span className="block text-[10px] tracking-[0.22em] text-[#858585] uppercase">
+                          Формат
                         </span>
                         <span className="mt-1 block text-sm font-light text-[#F5F5F5]/85">
-                          {work.director}
+                          {WORK_FORMAT_LABELS[work.format] ?? work.format}
                         </span>
                       </div>
-                    )}
-                  </div>
 
-                  {/* Subtle Action Indicator */}
-                  <div className="hidden items-center justify-end lg:col-span-1 lg:flex">
-                    {hasExtra && (
-                      <ArrowUpRight
-                        className={`h-4 w-4 text-[#858585] transition-[transform,color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:text-[#B9A58A] ${
-                          isExpanded
-                            ? 'rotate-90 text-[#B9A58A]'
-                            : 'group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
-                        }`}
-                      />
-                    )}
-                  </div>
-                </div>
-
-                {/* Expandable Project Details (only rendered if real extra info exists) */}
-                {hasExtra && isExpanded && (
-                  <div className="modal-panel grid grid-cols-1 gap-6 pb-8 pt-1 lg:grid-cols-12 lg:gap-8">
-                    <div className="lg:col-span-6 lg:col-start-2">
-                      {work.description && (
-                        <p className="max-w-xl text-sm font-light leading-[1.7] text-[#F5F5F5]/75 sm:text-[15px]">
-                          {work.description}
-                        </p>
-                      )}
-
-                      {(work.trailerUrl || work.projectUrl) && (
-                        <div className="mt-5 flex flex-wrap items-center gap-6">
-                          {work.trailerUrl && (
-                            <a
-                              href={work.trailerUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="link-editorial text-xs tracking-[0.18em] text-[#B9A58A] uppercase"
-                            >
-                              <Film className="mr-2 h-3.5 w-3.5" />
-                              <span>Смотреть трейлер</span>
-                              <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
-                            </a>
-                          )}
-
-                          {work.projectUrl && (
-                            <a
-                              href={work.projectUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="link-editorial text-xs tracking-[0.18em] text-[#F5F5F5]/80 uppercase hover:text-[#B9A58A]"
-                            >
-                              <span>О проекте</span>
-                              <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
-                            </a>
-                          )}
+                      {work.director && (
+                        <div className="col-span-2 sm:col-span-1">
+                          <span className="block text-[10px] tracking-[0.22em] text-[#858585] uppercase">
+                            Режиссёр
+                          </span>
+                          <span className="mt-1 block text-sm font-light text-[#F5F5F5]/85">
+                            {work.director}
+                          </span>
                         </div>
                       )}
                     </div>
 
-                    {previewMedia && (
-                      <div className="lg:col-span-4 lg:col-start-9">
-                        <div className="overflow-hidden bg-[#111111] ring-1 ring-inset ring-white/[0.08]">
-                          <img
-                            src={previewMedia}
-                            alt={`${work.title} — still`}
-                            loading="lazy"
-                            decoding="async"
-                            className="aspect-[16/10] w-full object-cover"
-                          />
-                        </div>
-                      </div>
-                    )}
+                    {/* Subtle Action Indicator */}
+                    <div className="hidden items-center justify-end lg:col-span-1 lg:flex">
+                      {hasExtra && (
+                        <ArrowUpRight
+                          className={`h-4 w-4 text-[#858585] transition-[transform,color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:text-[#B9A58A] ${
+                            isExpanded
+                              ? 'rotate-90 text-[#B9A58A]'
+                              : 'group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                          }`}
+                        />
+                      )}
+                    </div>
                   </div>
-                )}
-              </article>
-            );
-          })}
+
+                  {/* Expandable Project Details */}
+                  {hasExtra && isExpanded && (
+                    <div className="modal-panel grid grid-cols-1 gap-6 pb-8 pt-1 lg:grid-cols-12 lg:gap-8">
+                      <div className="lg:col-span-6 lg:col-start-2">
+                        {work.description && (
+                          <p className="max-w-xl text-sm font-light leading-[1.7] text-[#F5F5F5]/75 sm:text-[15px]">
+                            {work.description}
+                          </p>
+                        )}
+
+                        {(localVideoSrc || externalVideoUrl || work.projectUrl) && (
+                          <div className="mt-5 flex flex-wrap items-center gap-6">
+                            {localVideoSrc && (
+                              <button
+                                type="button"
+                                onClick={openLocalVideo}
+                                data-cursor="ВИДЕО"
+                                className="btn-tactile group inline-flex items-center gap-2.5 border border-[#B9A58A]/60 bg-[#080808] px-5 py-2.5 text-xs font-medium tracking-[0.18em] text-[#F5F5F5] uppercase hover:border-[#B9A58A] hover:bg-[#B9A58A] hover:text-[#080808]"
+                              >
+                                <Play className="h-3.5 w-3.5 fill-current" />
+                                <span>Смотреть видео</span>
+                              </button>
+                            )}
+
+                            {externalVideoUrl && (
+                              <a
+                                href={externalVideoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-cursor="ОТКРЫТЬ"
+                                className="link-editorial text-xs tracking-[0.18em] text-[#B9A58A] uppercase"
+                              >
+                                <Film className="mr-2 h-3.5 w-3.5" />
+                                <span>Смотреть видео</span>
+                                <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
+                              </a>
+                            )}
+
+                            {work.projectUrl && (
+                              <a
+                                href={work.projectUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-cursor="ОТКРЫТЬ"
+                                className="link-editorial text-xs tracking-[0.18em] text-[#F5F5F5]/80 uppercase hover:text-[#B9A58A]"
+                              >
+                                <span>О проекте</span>
+                                <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
+                              </a>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {showPreviewMedia && previewMedia && (
+                        <div className="lg:col-span-4 lg:col-start-9">
+                          {localVideoSrc ? (
+                            <button
+                              type="button"
+                              onClick={openLocalVideo}
+                              data-cursor="ВИДЕО"
+                              aria-label={`Смотреть видео: ${work.title}`}
+                              className="group relative block w-full overflow-hidden bg-[#111111] ring-1 ring-inset ring-white/[0.08]"
+                            >
+                              <img
+                                src={previewMedia}
+                                alt={`${work.title} — кадр`}
+                                loading="lazy"
+                                decoding="async"
+                                onError={() =>
+                                  setFailedMedia((prev) => ({
+                                    ...prev,
+                                    [work.id]: true,
+                                  }))
+                                }
+                                className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
+                              />
+                              <span className="absolute inset-0 flex items-center justify-center bg-[#080808]/35 transition-colors duration-300 group-hover:bg-[#080808]/20">
+                                <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#B9A58A]/80 bg-[#080808]/65 text-[#F5F5F5] backdrop-blur-sm transition-colors group-hover:bg-[#B9A58A] group-hover:text-[#080808]">
+                                  <Play className="ml-0.5 h-4 w-4 fill-current" />
+                                </span>
+                              </span>
+                            </button>
+                          ) : (
+                            <div className="overflow-hidden bg-[#111111] ring-1 ring-inset ring-white/[0.08]">
+                              <img
+                                src={previewMedia}
+                                alt={`${work.title} — кадр`}
+                                loading="lazy"
+                                decoding="async"
+                                onError={() =>
+                                  setFailedMedia((prev) => ({
+                                    ...prev,
+                                    [work.id]: true,
+                                  }))
+                                }
+                                className="aspect-[16/10] w-full object-cover"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <VideoModal
+        isOpen={Boolean(modalVideo)}
+        src={modalVideo?.src ?? ''}
+        title={modalVideo?.title ?? ''}
+        subtitle={modalVideo?.subtitle}
+        poster={modalVideo?.poster}
+        onClose={() => setModalVideo(null)}
+      />
+    </>
   );
 };
