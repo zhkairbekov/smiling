@@ -4,13 +4,11 @@ import { PORTFOLIO_CONFIG } from '../config/portfolio';
 import { ACTOR_DATA } from '../data/actor';
 
 interface HeaderProps {
-  showProfile?: boolean;
   showWorks?: boolean;
   onScrollToSection: (href: string) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  showProfile = false,
   showWorks = false,
   onScrollToSection,
 }) => {
@@ -20,7 +18,6 @@ export const Header: React.FC<HeaderProps> = ({
   const navItems = [
     { label: 'Home', href: '#top', visible: true },
     { label: 'About', href: '#about', visible: true },
-    { label: 'Profile', href: '#profile', visible: showProfile },
     { label: 'Showreel', href: '#showreel', visible: true },
     { label: 'Works', href: '#works', visible: showWorks },
     { label: 'Gallery', href: '#gallery', visible: true },

@@ -2,16 +2,46 @@ import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PORTFOLIO_CONFIG } from '../config/portfolio';
+import {
+  type ActorProfileData,
+  type ProfileRow,
+  getLanguageRows,
+  getPhysicalRows,
+  getSkillRows,
+  getVisibleEducation,
+} from '../data/actor';
 import { useReducedMotion } from '../hooks/useMotionPrefs';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export const About: React.FC = () => {
+interface AboutProps {
+  data: ActorProfileData;
+}
+
+interface ProfileGroup {
+  code: string;
+  title: string;
+  rows: ProfileRow[];
+}
+
+export const About: React.FC<AboutProps> = ({ data }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
+  const detailsRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
+
+  const groups: ProfileGroup[] = [
+    { code: '01', title: 'PHYSICAL', rows: getPhysicalRows(data.physical) },
+    { code: '02', title: 'LANGUAGES', rows: getLanguageRows(data.languages) },
+    { code: '03', title: 'SPECIAL SKILLS', rows: getSkillRows(data.skills) },
+  ].filter((g) => g.rows.length > 0);
+
+  const education = getVisibleEducation(data.education);
+  const isCompactInline = groups.length === 1 && !education.hasAny;
+  const hasBottomDetails =
+    (groups.length > 1 || (groups.length === 1 && education.hasAny) || (groups.length === 0 && education.hasAny));
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -67,16 +97,48 @@ export const About: React.FC = () => {
           }
         );
       }
+
+      if (detailsRef.current) {
+        const blocks = gsap.utils.toArray<HTMLElement>(
+          '.js-about-detail-reveal',
+          detailsRef.current
+        );
+        blocks.forEach((el, idx) => {
+          gsap.fromTo(
+            el,
+            { y: 20, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.8,
+              delay: Math.min(idx * 0.06, 0.2),
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: el,
+                start: 'top 88%',
+                once: true,
+              },
+            }
+          );
+        });
+      }
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [reducedMotion]);
+  }, [reducedMotion, hasBottomDetails]);
+
+  const gridColsClass =
+    groups.length === 1
+      ? 'lg:grid-cols-1 max-w-xl'
+      : groups.length === 2
+        ? 'md:grid-cols-2'
+        : 'md:grid-cols-2 lg:grid-cols-3';
 
   return (
     <section
       id="about"
       ref={sectionRef}
-      className="relative w-full bg-[#080808] py-24 sm:py-32 lg:py-44"
+      className="relative w-full bg-[#080808] py-24 sm:py-32 lg:py-40"
     >
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
@@ -101,7 +163,7 @@ export const About: React.FC = () => {
             </div>
           </div>
 
-          {/* Poised Editorial Copy */}
+          {/* Poised Editorial Copy + Compact Inline Specs when only 1 group is populated */}
           <div
             ref={copyRef}
             className="flex flex-col justify-center lg:col-span-6 lg:pl-8 xl:col-span-5 xl:col-start-8"
@@ -117,8 +179,188 @@ export const About: React.FC = () => {
             <p className="mt-7 max-w-md text-lg font-light leading-[1.68] text-[#F5F5F5]/82 sm:mt-9 sm:text-xl">
               «{PORTFOLIO_CONFIG.actor.quote}»
             </p>
+
+            {isCompactInline && (
+              <div className="mt-10 max-w-md border-t border-white/[0.08] pt-6 sm:mt-12">
+                <div className="mb-4 flex items-baseline gap-2.5">
+                  <span className="text-[10px] font-medium tracking-[0.22em] text-[#B9A58A]">
+                    {groups[0].code}
+                  </span>
+                  <span className="text-[10px] tracking-[0.22em] text-[#858585]">/</span>
+                  <h3 className="font-display text-[11px] font-medium tracking-[0.24em] text-[#F5F5F5]/90 uppercase">
+                    {groups[0].title}
+                  </h3>
+                </div>
+                <dl className="divide-y divide-white/[0.06]">
+                  {groups[0].rows.map((row) => (
+                    <div
+                      key={row.label}
+                      className="group flex items-baseline justify-between gap-6 py-3"
+                    >
+                      <dt className="shrink-0 text-xs tracking-[0.14em] text-[#858585] uppercase transition-colors duration-200 group-hover:text-[#B9A58A]">
+                        {row.label}
+                      </dt>
+                      {row.value && (
+                        <dd className="text-right text-sm font-light text-[#F5F5F5]/90">
+                          {row.value}
+                        </dd>
+                      )}
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
           </div>
         </div>
+
+        {/* Integrated Casting Profile & Education inside About (no extra standalone section) */}
+        {hasBottomDetails && (
+          <div
+            ref={detailsRef}
+            className="mt-16 border-t border-white/[0.08] pt-14 sm:mt-24 sm:pt-16"
+          >
+            {groups.length > 0 && (
+              <div
+                className={`grid grid-cols-1 gap-12 sm:gap-14 lg:gap-16 ${gridColsClass}`}
+              >
+                {groups.map((group) => (
+                  <div key={group.code} className="js-about-detail-reveal">
+                    <div className="mb-6 flex items-baseline gap-3">
+                      <span className="text-[11px] font-medium tracking-[0.22em] text-[#B9A58A]">
+                        {group.code}
+                      </span>
+                      <span className="text-[11px] tracking-[0.22em] text-[#858585]">
+                        /
+                      </span>
+                      <h3 className="font-display text-xs font-medium tracking-[0.24em] text-[#F5F5F5] uppercase">
+                        {group.title}
+                      </h3>
+                    </div>
+
+                    <dl className="divide-y divide-white/[0.06] border-t border-white/[0.08]">
+                      {group.rows.map((row) => (
+                        <div
+                          key={`${group.code}-${row.label}`}
+                          className="group flex items-baseline justify-between gap-6 py-3.5"
+                        >
+                          <dt className="shrink-0 text-xs tracking-[0.14em] text-[#858585] uppercase transition-colors duration-200 group-hover:text-[#B9A58A]">
+                            {row.label}
+                          </dt>
+                          {row.value && (
+                            <dd className="text-right text-sm font-light text-[#F5F5F5]/90 sm:text-[15px]">
+                              {row.value}
+                            </dd>
+                          )}
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {education.hasAny && (
+              <div
+                className={`js-about-detail-reveal ${
+                  groups.length > 0
+                    ? 'mt-16 border-t border-white/[0.08] pt-12 sm:mt-20 sm:pt-14'
+                    : ''
+                }`}
+              >
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-14">
+                  <div className="lg:col-span-4">
+                    <p className="text-[11px] font-medium tracking-[0.26em] text-[#B9A58A] uppercase">
+                      EDUCATION &amp; TRAINING
+                    </p>
+                  </div>
+
+                  <div className="lg:col-span-8">
+                    {education.entries.length > 0 && (
+                      <div className="divide-y divide-white/[0.07]">
+                        {education.entries.map((entry) => {
+                          const primaryTitle =
+                            entry.institution || entry.actingSchool || entry.course;
+                          const secondaryParts = [
+                            entry.institution && entry.actingSchool
+                              ? entry.actingSchool
+                              : undefined,
+                            entry.institution || entry.actingSchool
+                              ? entry.course
+                              : undefined,
+                            entry.specialization,
+                          ].filter(Boolean);
+
+                          return (
+                            <div
+                              key={entry.id}
+                              className="flex flex-col justify-between gap-2 py-4 first:pt-0 sm:flex-row sm:items-baseline sm:gap-8"
+                            >
+                              <div>
+                                {primaryTitle && (
+                                  <h4 className="font-display text-lg font-light tracking-[-0.01em] text-[#F5F5F5] sm:text-xl">
+                                    {primaryTitle}
+                                  </h4>
+                                )}
+                                {secondaryParts.length > 0 && (
+                                  <p className="mt-1 text-sm font-light text-[#858585]">
+                                    {secondaryParts.join(' — ')}
+                                  </p>
+                                )}
+                              </div>
+
+                              {entry.year && (
+                                <span className="shrink-0 text-xs tracking-[0.2em] text-[#B9A58A]">
+                                  {entry.year}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {education.additionalTraining.length > 0 && (
+                      <div
+                        className={
+                          education.entries.length > 0
+                            ? 'mt-6 border-t border-white/[0.06] pt-6'
+                            : ''
+                        }
+                      >
+                        <p className="mb-3 text-[10px] tracking-[0.24em] text-[#858585] uppercase">
+                          Additional Training
+                        </p>
+                        <ul className="space-y-2.5">
+                          {education.additionalTraining.map((item) => (
+                            <li
+                              key={item.id}
+                              className="flex flex-col justify-between gap-1 text-sm font-light text-[#F5F5F5]/85 sm:flex-row sm:items-baseline sm:gap-6"
+                            >
+                              <span>
+                                {item.title}
+                                {item.institution && (
+                                  <span className="text-[#858585]">
+                                    {' '}
+                                    — {item.institution}
+                                  </span>
+                                )}
+                              </span>
+                              {item.year && (
+                                <span className="shrink-0 text-xs tracking-[0.18em] text-[#858585]">
+                                  {item.year}
+                                </span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

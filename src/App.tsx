@@ -5,7 +5,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { About } from './components/About';
-import { ActorProfile } from './components/ActorProfile';
 import { Showreel } from './components/Showreel';
 import { SelectedWorks } from './components/SelectedWorks';
 import { Gallery } from './components/Gallery';
@@ -16,7 +15,6 @@ import { LoadingAnimation } from './components/LoadingAnimation';
 import {
   ACTOR_DATA,
   PREVIEW_ACTOR_DATA,
-  hasAnyProfileData,
   hasAnyWorksData,
 } from './data/actor';
 import { useReducedMotion } from './hooks/useMotionPrefs';
@@ -34,7 +32,6 @@ export function App() {
     new URLSearchParams(window.location.search).get('preview') === '1';
 
   const activeActorData = isPreviewMode ? PREVIEW_ACTOR_DATA : ACTOR_DATA;
-  const showProfile = hasAnyProfileData(activeActorData);
   const showWorks = hasAnyWorksData(activeActorData);
 
   const handleIntroComplete = useCallback(() => {
@@ -101,7 +98,6 @@ export function App() {
       <div className="film-grain" aria-hidden="true" />
 
       <Header
-        showProfile={showProfile}
         showWorks={showWorks}
         onScrollToSection={handleScrollToSection}
       />
@@ -112,8 +108,7 @@ export function App() {
           onWatchShowreel={() => setShowreelOpen(true)}
           onScrollToSection={handleScrollToSection}
         />
-        <About />
-        <ActorProfile data={activeActorData} />
+        <About data={activeActorData} />
         <Showreel
           isOpen={showreelOpen}
           onOpen={() => setShowreelOpen(true)}
