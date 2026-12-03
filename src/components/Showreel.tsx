@@ -127,7 +127,7 @@ export const Showreel: React.FC<ShowreelProps> = ({
               rel="noopener noreferrer"
               className="link-editorial self-start text-xs tracking-[0.18em] text-[#858585] uppercase transition-colors duration-200 hover:text-[#B9A58A] sm:self-end"
             >
-              <span>Original on Drive</span>
+              <span>Оригинал на Диске</span>
               <ExternalLink className="ml-2 h-3.5 w-3.5" />
             </a>
           </div>
@@ -137,8 +137,8 @@ export const Showreel: React.FC<ShowreelProps> = ({
             ref={stageRef}
             type="button"
             onClick={onOpen}
-            data-cursor="PLAY"
-            aria-label="Watch Almat Showreel"
+            data-cursor="ВИДЕО"
+            aria-label="Смотреть шоурил Алмата"
             className="group relative block aspect-video w-full overflow-hidden bg-[#080808] text-left focus-visible:outline-[#B9A58A]"
           >
             <img
@@ -171,10 +171,10 @@ export const Showreel: React.FC<ShowreelProps> = ({
             {/* Quiet bottom caption inside frame on sm+ only so mobile poster stays uncluttered */}
             <div className="hidden sm:flex absolute inset-x-0 bottom-0 items-center justify-between px-8 py-6">
               <span className="text-[11px] font-medium tracking-[0.24em] text-[#F5F5F5]/85 uppercase">
-                Acting &amp; Improvisation
+                Актёрская игра и импровизация
               </span>
               <span className="text-[11px] tracking-[0.2em] text-[#B9A58A] uppercase">
-                Watch Reel
+                Смотреть шоурил
               </span>
             </div>
           </button>
@@ -186,7 +186,7 @@ export const Showreel: React.FC<ShowreelProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Almat Showreel Player"
+          aria-label="Шоурил Алмата"
           onClick={handleClose}
           className="modal-backdrop fixed inset-0 z-[80] flex items-center justify-center bg-[#080808]/95 p-4 backdrop-blur-md sm:p-8"
         >
@@ -198,7 +198,7 @@ export const Showreel: React.FC<ShowreelProps> = ({
             {/* Top Bar */}
             <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3 sm:px-6 sm:py-4">
               <span className="font-display text-xs tracking-[0.24em] text-[#F5F5F5]/90 uppercase">
-                {PORTFOLIO_CONFIG.actor.nameLatin} — SHOWREEL
+                {PORTFOLIO_CONFIG.actor.nameLatin} — ШОУРИЛ
               </span>
 
               <div className="flex items-center gap-3 sm:gap-5">
@@ -208,14 +208,14 @@ export const Showreel: React.FC<ShowreelProps> = ({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.16em] text-[#858585] uppercase transition-colors hover:text-[#B9A58A]"
                 >
-                  <span className="hidden sm:inline">Open in Drive</span>
+                  <span className="hidden sm:inline">Открыть на Диске</span>
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
 
                 <button
                   type="button"
                   onClick={handleFullscreen}
-                  aria-label="Toggle fullscreen"
+                  aria-label="На весь экран"
                   className="btn-tactile inline-flex h-8 w-8 items-center justify-center text-[#858585] transition-colors hover:text-[#F5F5F5]"
                 >
                   <Maximize2 className="h-4 w-4" />
@@ -224,7 +224,7 @@ export const Showreel: React.FC<ShowreelProps> = ({
                 <button
                   type="button"
                   onClick={handleClose}
-                  aria-label="Close showreel player"
+                  aria-label="Закрыть плеер"
                   className="btn-tactile inline-flex h-8 w-8 items-center justify-center text-[#F5F5F5] transition-colors hover:text-[#B9A58A]"
                 >
                   <X className="h-5 w-5" />
@@ -238,14 +238,14 @@ export const Showreel: React.FC<ShowreelProps> = ({
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#080808]">
                   <Loader2 className="h-6 w-6 animate-spin text-[#B9A58A]" />
                   <span className="text-[11px] tracking-[0.22em] text-[#858585] uppercase">
-                    Loading video
+                    Загрузка видео
                   </span>
                 </div>
               )}
 
               <iframe
                 src={PORTFOLIO_CONFIG.showreel.embedUrl}
-                title="Almat — Acting & Improvisation Showreel"
+                title="Алмат — шоурил и актёрская импровизация"
                 allow="autoplay; fullscreen"
                 allowFullScreen
                 onLoad={() => setIframeLoaded(true)}

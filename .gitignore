@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Raw local source media (>100MB GitHub limit)
+public/media/photo/
+public/media/video/

@@ -31,7 +31,7 @@ export const Contact: React.FC = () => {
   if (contacts.phone?.trim() && contacts.phoneHref?.trim()) {
     items.push({
       id: 'phone',
-      label: 'Phone',
+      label: 'Телефон',
       value: contacts.phone.trim(),
       href: contacts.phoneHref.trim(),
       external: false,
@@ -43,7 +43,7 @@ export const Contact: React.FC = () => {
     const email = contacts.email.trim();
     items.push({
       id: 'email',
-      label: 'Email',
+      label: 'Почта',
       value: email,
       href: `mailto:${email}`,
       external: false,
@@ -55,7 +55,7 @@ export const Contact: React.FC = () => {
     items.push({
       id: 'whatsapp',
       label: contacts.whatsapp.label,
-      value: 'Direct Chat',
+      value: 'Написать в чат',
       href: contacts.whatsapp.href,
       external: true,
     });
@@ -152,7 +152,7 @@ export const Contact: React.FC = () => {
               href={primaryHref}
               target="_blank"
               rel="noopener noreferrer"
-              data-cursor="OPEN"
+              data-cursor="ОТКРЫТЬ"
               className="btn-tactile group inline-flex items-center gap-4 bg-[#F5F5F5] px-8 py-4.5 text-xs font-medium tracking-[0.22em] text-[#080808] uppercase hover:bg-[#B9A58A] sm:px-10 sm:py-5"
             >
               <span>{PORTFOLIO_CONFIG.contact.ctaLabel}</span>
@@ -178,7 +178,7 @@ export const Contact: React.FC = () => {
                   href={item.href}
                   target={item.external ? '_blank' : undefined}
                   rel={item.external ? 'noopener noreferrer' : undefined}
-                  data-cursor="OPEN"
+                  data-cursor="ОТКРЫТЬ"
                   className="flex min-w-0 flex-1 items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
@@ -202,8 +202,8 @@ export const Contact: React.FC = () => {
                   <button
                     type="button"
                     onClick={(e) => handleCopy(e, item.id, item.copyValue!)}
-                    aria-label={isCopied ? `Copied ${item.label}` : `Copy ${item.label}`}
-                    title={isCopied ? 'Copied' : `Copy ${item.label}`}
+                    aria-label={isCopied ? `Скопировано: ${item.label}` : `Скопировать ${item.label}`}
+                    title={isCopied ? 'Скопировано' : `Скопировать ${item.label}`}
                     className="btn-tactile inline-flex h-9 w-9 shrink-0 items-center justify-center border border-white/[0.08] text-[#858585] transition-colors duration-200 hover:border-[#B9A58A]/60 hover:text-[#B9A58A]"
                   >
                     {isCopied ? (

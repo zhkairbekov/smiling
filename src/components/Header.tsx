@@ -16,12 +16,12 @@ export const Header: React.FC<HeaderProps> = ({
   const [menuOpen, setMenuOpen] = useState(false);
 
   const navItems = [
-    { label: 'Home', href: '#top', visible: true },
-    { label: 'About', href: '#about', visible: true },
-    { label: 'Showreel', href: '#showreel', visible: true },
-    { label: 'Works', href: '#works', visible: showWorks },
-    { label: 'Gallery', href: '#gallery', visible: true },
-    { label: 'Contact', href: '#contact', visible: true },
+    { label: 'Главная', href: '#top', visible: true },
+    { label: 'Об актёре', href: '#about', visible: true },
+    { label: 'Шоурил', href: '#showreel', visible: true },
+    { label: 'Работы', href: '#works', visible: showWorks },
+    { label: 'Галерея', href: '#gallery', visible: true },
+    { label: 'Контакты', href: '#contact', visible: true },
   ].filter((item) => item.visible);
 
   useEffect(() => {
@@ -71,13 +71,13 @@ export const Header: React.FC<HeaderProps> = ({
             href="#top"
             onClick={(e) => handleNavClick(e, '#top')}
             className="font-display text-sm font-medium tracking-[0.28em] text-[#F5F5F5] uppercase transition-colors duration-200 hover:text-[#B9A58A]"
-            aria-label="ALMAT — Back to top"
+            aria-label="АЛМАТ — Наверх"
           >
             {PORTFOLIO_CONFIG.actor.nameLatin}
           </a>
 
           <nav
-            aria-label="Primary navigation"
+            aria-label="Основная навигация"
             className="hidden items-center gap-7 lg:gap-9 md:flex"
           >
             {navItems.map((item) => (
@@ -96,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
             aria-expanded={menuOpen}
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
             className="btn-tactile inline-flex h-10 w-10 items-center justify-center text-[#F5F5F5] md:hidden"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -111,7 +111,7 @@ export const Header: React.FC<HeaderProps> = ({
           menuOpen ? 'visible opacity-100' : 'invisible pointer-events-none opacity-0'
         }`}
       >
-        <nav aria-label="Mobile navigation" className="flex flex-col gap-5">
+        <nav aria-label="Мобильная навигация" className="flex flex-col gap-5">
           {navItems.map((item) => (
             <a
               key={item.href}
@@ -126,7 +126,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         <div className="border-t border-white/[0.08] pt-6">
           <p className="mb-3 text-[11px] tracking-[0.22em] text-[#858585] uppercase">
-            Direct Contact
+            Прямая связь
           </p>
           {contacts.phone && contacts.phoneHref && (
             <a

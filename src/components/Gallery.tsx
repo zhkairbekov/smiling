@@ -192,13 +192,13 @@ export const Gallery: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveIndex(slot.photoIndex)}
-                    data-cursor="VIEW"
-                    aria-label={`Open portrait ${photo.id}: ${photo.alt}`}
+                    data-cursor="ОТКРЫТЬ"
+                    aria-label={`Открыть портрет ${photo.id}: ${photo.alt}`}
                     className={`gallery-item group relative block w-full overflow-hidden bg-[#111111] text-left focus-visible:outline-[#B9A58A] ${slot.aspectClass}`}
                   >
                     {isFailed ? (
                       <div className="flex h-full w-full items-center justify-center text-xs tracking-[0.18em] text-[#858585] uppercase">
-                        Image unavailable
+                        Изображение недоступно
                       </div>
                     ) : (
                       <img
@@ -241,7 +241,7 @@ export const Gallery: React.FC = () => {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Portrait ${activePhoto.id} of ${photos.length}`}
+          aria-label={`Портрет ${activePhoto.id} из ${photos.length}`}
           onClick={closeLightbox}
           onTouchStart={(e) => {
             touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -271,7 +271,7 @@ export const Gallery: React.FC = () => {
             <button
               type="button"
               onClick={closeLightbox}
-              aria-label="Close fullscreen view"
+              aria-label="Закрыть просмотр"
               className="btn-tactile inline-flex h-10 w-10 items-center justify-center border border-white/[0.12] text-[#F5F5F5] transition-colors hover:border-[#B9A58A] hover:text-[#B9A58A]"
             >
               <X className="h-5 w-5" />
@@ -286,7 +286,7 @@ export const Gallery: React.FC = () => {
                 e.stopPropagation();
                 showPrev();
               }}
-              aria-label="Previous portrait"
+              aria-label="Предыдущий портрет"
               className="btn-tactile absolute left-0 z-10 inline-flex h-11 w-11 items-center justify-center border border-white/[0.12] bg-[#080808]/75 text-[#F5F5F5] backdrop-blur-sm transition-colors hover:border-[#B9A58A] hover:text-[#B9A58A] sm:left-4 sm:h-12 sm:w-12"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -306,7 +306,7 @@ export const Gallery: React.FC = () => {
                 e.stopPropagation();
                 showNext();
               }}
-              aria-label="Next portrait"
+              aria-label="Следующий портрет"
               className="btn-tactile absolute right-0 z-10 inline-flex h-11 w-11 items-center justify-center border border-white/[0.12] bg-[#080808]/75 text-[#F5F5F5] backdrop-blur-sm transition-colors hover:border-[#B9A58A] hover:text-[#B9A58A] sm:right-4 sm:h-12 sm:w-12"
             >
               <ChevronRight className="h-5 w-5" />

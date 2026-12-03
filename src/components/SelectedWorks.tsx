@@ -2,7 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Film } from 'lucide-react';
-import { type ActorWork, getVisibleWorks } from '../data/actor';
+import {
+  type ActorWork,
+  WORK_FORMAT_LABELS,
+  getVisibleWorks,
+} from '../data/actor';
 import { useReducedMotion } from '../hooks/useMotionPrefs';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -57,10 +61,10 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="js-work-reveal mb-14 sm:mb-20">
           <p className="mb-4 text-[11px] font-medium tracking-[0.26em] text-[#B9A58A] uppercase">
-            FILM / TV / THEATRE / COMMERCIALS
+            КИНО / СЕРИАЛЫ / ТЕАТР / РЕКЛАМА
           </p>
           <h2 className="font-display text-[clamp(2.4rem,6vw,4.75rem)] font-light leading-[0.95] tracking-[-0.025em] text-[#F5F5F5]">
-            SELECTED WORKS
+            ИЗБРАННЫЕ РАБОТЫ
           </h2>
         </div>
 
@@ -101,7 +105,7 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
                       setExpandedId((prev) => (prev === work.id ? null : work.id));
                     }
                   }}
-                  data-cursor={hasExtra ? 'VIEW' : undefined}
+                  data-cursor={hasExtra ? 'ДЕТАЛИ' : undefined}
                   className={`group grid grid-cols-1 gap-4 py-7 transition-[background-color] duration-300 sm:py-9 lg:grid-cols-12 lg:items-baseline lg:gap-8 ${
                     hasExtra ? 'cursor-pointer' : ''
                   }`}
@@ -120,7 +124,7 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
                   <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:col-span-5">
                     <div>
                       <span className="block text-[10px] tracking-[0.22em] text-[#858585] uppercase">
-                        Role
+                        Роль
                       </span>
                       <span className="mt-1 block text-sm font-light text-[#F5F5F5]/90">
                         {work.role}
@@ -129,17 +133,17 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
 
                     <div>
                       <span className="block text-[10px] tracking-[0.22em] text-[#858585] uppercase">
-                        Format
+                        Формат
                       </span>
                       <span className="mt-1 block text-sm font-light text-[#F5F5F5]/85">
-                        {work.format}
+                        {WORK_FORMAT_LABELS[work.format] ?? work.format}
                       </span>
                     </div>
 
                     {work.director && (
                       <div className="col-span-2 sm:col-span-1">
                         <span className="block text-[10px] tracking-[0.22em] text-[#858585] uppercase">
-                          Director
+                          Режиссёр
                         </span>
                         <span className="mt-1 block text-sm font-light text-[#F5F5F5]/85">
                           {work.director}
@@ -182,7 +186,7 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
                               className="link-editorial text-xs tracking-[0.18em] text-[#B9A58A] uppercase"
                             >
                               <Film className="mr-2 h-3.5 w-3.5" />
-                              <span>Watch Trailer</span>
+                              <span>Смотреть трейлер</span>
                               <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
                             </a>
                           )}
@@ -194,7 +198,7 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
                               rel="noopener noreferrer"
                               className="link-editorial text-xs tracking-[0.18em] text-[#F5F5F5]/80 uppercase hover:text-[#B9A58A]"
                             >
-                              <span>Project Page</span>
+                              <span>О проекте</span>
                               <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
                             </a>
                           )}

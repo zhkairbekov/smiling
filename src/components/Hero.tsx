@@ -138,17 +138,17 @@ export const Hero: React.FC<HeroProps> = ({
             {/* Mobile: clean balanced 2-column action bar; Desktop: natural magnetic pair */}
             <div
               ref={actionsRef}
-              className="mt-7 grid w-full grid-cols-[1.35fr_1fr] gap-3 sm:mt-9 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-5"
+              className="mt-7 grid w-full grid-cols-[1.4fr_1fr] gap-3 sm:mt-9 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-5"
             >
               <Magnetic className="w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={onWatchShowreel}
-                  data-cursor="PLAY"
-                  className="btn-tactile group inline-flex w-full items-center justify-center gap-2.5 bg-[#F5F5F5] px-4 py-3.5 text-[11px] font-medium tracking-[0.16em] text-[#080808] uppercase hover:bg-[#B9A58A] focus-visible:outline-[#B9A58A] sm:w-auto sm:gap-3 sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.18em]"
+                  data-cursor="ВИДЕО"
+                  className="btn-tactile group inline-flex w-full items-center justify-center gap-2.5 bg-[#F5F5F5] px-4 py-3.5 text-[11px] font-medium tracking-[0.14em] text-[#080808] uppercase hover:bg-[#B9A58A] focus-visible:outline-[#B9A58A] sm:w-auto sm:gap-3 sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.18em]"
                 >
                   <Play className="h-3.5 w-3.5 shrink-0 fill-current transition-transform duration-300 group-hover:scale-110" />
-                  <span className="whitespace-nowrap">WATCH SHOWREEL</span>
+                  <span className="whitespace-nowrap">ШОУРИЛ</span>
                 </button>
               </Magnetic>
 
@@ -156,10 +156,10 @@ export const Hero: React.FC<HeroProps> = ({
                 <a
                   href="#contact"
                   onClick={handleScrollToContact}
-                  data-cursor="OPEN"
-                  className="btn-tactile inline-flex w-full items-center justify-center border border-[#F5F5F5]/22 bg-[#080808]/50 px-4 py-3.5 text-[11px] font-medium tracking-[0.16em] text-[#F5F5F5] uppercase backdrop-blur-sm hover:border-[#B9A58A] hover:text-[#B9A58A] sm:w-auto sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.18em]"
+                  data-cursor="ОТКРЫТЬ"
+                  className="btn-tactile inline-flex w-full items-center justify-center border border-[#F5F5F5]/22 bg-[#080808]/50 px-4 py-3.5 text-[11px] font-medium tracking-[0.14em] text-[#F5F5F5] uppercase backdrop-blur-sm hover:border-[#B9A58A] hover:text-[#B9A58A] sm:w-auto sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.18em]"
                 >
-                  CONTACT
+                  КОНТАКТЫ
                 </a>
               </Magnetic>
             </div>
@@ -170,7 +170,7 @@ export const Hero: React.FC<HeroProps> = ({
             ref={scrollCueRef}
             className="hidden flex-col items-end gap-3 text-[11px] tracking-[0.22em] text-[#858585] uppercase lg:flex"
           >
-            <span>Scroll</span>
+            <span>Вниз</span>
             <span className="relative block h-11 w-[1px] overflow-hidden bg-white/15">
               <span className="scroll-drop block h-4 w-full bg-[#B9A58A]" />
             </span>

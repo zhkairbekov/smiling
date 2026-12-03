@@ -18,9 +18,9 @@ export interface SocialLink {
 export const PORTFOLIO_CONFIG = {
   actor: {
     nameDisplay: 'АЛМАТ',
-    nameLatin: 'ALMAT',
-    role: 'ACTOR / ARTIST',
-    tagline: 'ACTOR. CREATIVE. OPEN TO NEW STORIES.',
+    nameLatin: 'АЛМАТ',
+    role: 'АКТЁР / АРТИСТ',
+    tagline: 'АКТЁР. ТВОРЧЕСТВО. ОТКРЫТ К НОВЫМ ИСТОРИЯМ.',
     quote: 'Открыт к новым ролям, историям и творческим экспериментам.',
     year: new Date().getFullYear(),
   },
@@ -29,12 +29,12 @@ export const PORTFOLIO_CONFIG = {
     alt: 'Алмат — актёрский портрет',
   },
   about: {
-    title: 'BEHIND THE FACE.',
+    title: 'ЗА ОБРАЗОМ.',
     image: '/media/about-portrait.webp',
     alt: 'Алмат — портрет крупным планом',
   },
   showreel: {
-    title: 'IN MOTION.',
+    title: 'В ДВИЖЕНИИ.',
     poster: '/media/showreel-poster.webp',
     posterAlt: 'Кадр из актёрского шоурила Алмата',
     driveFileId: '1NY2PK3OCmCVQduhOVlIZCCa40rofl8Se',
@@ -44,7 +44,7 @@ export const PORTFOLIO_CONFIG = {
       'https://drive.google.com/file/d/1NY2PK3OCmCVQduhOVlIZCCa40rofl8Se/view?usp=drivesdk',
   },
   gallery: {
-    title: 'SELECTED MOMENTS.',
+    title: 'ИЗБРАННЫЕ КАДРЫ.',
     driveFolderUrl:
       'https://drive.google.com/drive/folders/1LP3RhjBQP4i83u4vclkXDHNF-31cCYCE',
     photos: [
@@ -141,9 +141,9 @@ export const PORTFOLIO_CONFIG = {
     ] as GalleryPhoto[],
   },
   contact: {
-    title: "LET'S CREATE SOMETHING.",
-    subtitle: 'OPEN FOR CASTINGS & COLLABORATIONS.',
-    ctaLabel: 'GET IN TOUCH',
+    title: 'СОЗДАДИМ ИСТОРИЮ ВМЕСТЕ.',
+    subtitle: 'ОТКРЫТ К КАСТИНГАМ И СОТРУДНИЧЕСТВУ.',
+    ctaLabel: 'СВЯЗАТЬСЯ',
     primaryHref: 'https://wa.me/77057019799',
     socials: [
       {
@@ -167,9 +167,9 @@ export const PORTFOLIO_CONFIG = {
     ] as SocialLink[],
   },
   nav: [
-    { label: 'About', href: '#about' },
-    { label: 'Showreel', href: '#showreel' },
-    { label: 'Gallery', href: '#gallery' },
-    { label: 'Contact', href: '#contact' },
+    { label: 'Об актёре', href: '#about' },
+    { label: 'Шоурил', href: '#showreel' },
+    { label: 'Галерея', href: '#gallery' },
+    { label: 'Контакты', href: '#contact' },
   ],
 } as const;

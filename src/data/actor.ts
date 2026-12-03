@@ -15,6 +15,16 @@ export type WorkFormat =
   | 'Music Video'
   | 'Other';
 
+export const WORK_FORMAT_LABELS: Record<WorkFormat, string> = {
+  Film: 'Кино',
+  'TV Series': 'Сериал',
+  'Short Film': 'Короткий метр',
+  Theatre: 'Театр',
+  Commercial: 'Реклама',
+  'Music Video': 'Клип',
+  Other: 'Другое',
+};
+
 export interface PhysicalCharacteristics {
   /** Height in cm, e.g. 182 */
   heightCm?: number;
@@ -129,14 +139,14 @@ export const ACTOR_DATA: ActorProfileData = {
     weightKg: 72,
     clothingSize: 'M / L',
     shoeSize: '42 EU',
-    eyeColor: 'Dark Brown',
-    hairColor: 'Black',
+    eyeColor: 'Тёмно-карие',
+    hairColor: 'Чёрные',
   },
 
   languages: {
     languages: [
-      { language: 'Russian', proficiency: 'Native' },
-      { language: 'English', proficiency: 'А2' },
+      { language: 'Русский', proficiency: 'Native' },
+      { language: 'Английский', proficiency: 'А2' },
     ],
     accents: [],
   },
@@ -225,22 +235,22 @@ export interface ProfileRow {
 export function getPhysicalRows(p: PhysicalCharacteristics): ProfileRow[] {
   const rows: ProfileRow[] = [];
   if (typeof p.heightCm === 'number' && p.heightCm > 0) {
-    rows.push({ label: 'Height', value: `${p.heightCm} cm` });
+    rows.push({ label: 'Рост', value: `${p.heightCm} см` });
   }
   if (typeof p.weightKg === 'number' && p.weightKg > 0) {
-    rows.push({ label: 'Weight', value: `${p.weightKg} kg` });
+    rows.push({ label: 'Вес', value: `${p.weightKg} кг` });
   }
   if (hasText(p.clothingSize)) {
-    rows.push({ label: 'Clothing', value: p.clothingSize!.trim() });
+    rows.push({ label: 'Одежда', value: p.clothingSize!.trim() });
   }
   if (hasText(p.shoeSize)) {
-    rows.push({ label: 'Shoe Size', value: p.shoeSize!.trim() });
+    rows.push({ label: 'Обувь', value: p.shoeSize!.trim() });
   }
   if (hasText(p.eyeColor)) {
-    rows.push({ label: 'Eyes', value: p.eyeColor!.trim() });
+    rows.push({ label: 'Глаза', value: p.eyeColor!.trim() });
   }
   if (hasText(p.hairColor)) {
-    rows.push({ label: 'Hair', value: p.hairColor!.trim() });
+    rows.push({ label: 'Волосы', value: p.hairColor!.trim() });
   }
   return rows;
 }
@@ -258,7 +268,7 @@ export function getLanguageRows(l: LanguagesAndAccents): ProfileRow[] {
   const validAccents = cleanList(l.accents);
   if (validAccents.length > 0) {
     rows.push({
-      label: 'Accents',
+      label: 'Акценты',
       value: validAccents.join(', '),
     });
   }
@@ -268,12 +278,12 @@ export function getLanguageRows(l: LanguagesAndAccents): ProfileRow[] {
 export function getSkillRows(s: SkillsAndAbilities): ProfileRow[] {
   const rows: ProfileRow[] = [];
   const pairs: Array<[string, string[] | undefined]> = [
-    ['Vocals', s.vocals],
-    ['Dance', s.dance],
-    ['Sports', s.sports],
-    ['Stunts', s.stunts],
-    ['Driving', s.driving],
-    ['Other', s.other],
+    ['Вокал', s.vocals],
+    ['Танцы', s.dance],
+    ['Спорт', s.sports],
+    ['Трюки', s.stunts],
+    ['Вождение', s.driving],
+    ['Дополнительно', s.other],
   ];
   for (const [label, list] of pairs) {
     const cleaned = cleanList(list);
@@ -331,60 +341,60 @@ export const PREVIEW_ACTOR_DATA: ActorProfileData = {
     heightCm: 180,
     weightKg: 72,
     clothingSize: 'M / 48',
-    shoeSize: '42 EU',
-    eyeColor: 'Dark Brown',
-    hairColor: 'Black',
+    shoeSize: '42',
+    eyeColor: 'Тёмно-карие',
+    hairColor: 'Чёрные',
   },
   languages: {
     languages: [
-      { language: 'Kazakh', proficiency: 'Native' },
-      { language: 'Russian', proficiency: 'Native' },
-      { language: 'English', proficiency: 'Conversational' },
+      { language: 'Казахский', proficiency: 'Родной' },
+      { language: 'Русский', proficiency: 'Свободно' },
+      { language: 'Английский', proficiency: 'Разговорный' },
     ],
-    accents: ['Central Asian', 'Eastern European'],
+    accents: ['Центральноазиатский', 'Восточноевропейский'],
   },
   skills: {
-    vocals: ['Baritone'],
-    dance: ['Contemporary'],
-    sports: ['Boxing', 'Running'],
-    stunts: ['Stage Combat'],
-    driving: ['Category B'],
-    other: ['Improvisation'],
+    vocals: ['Баритон'],
+    dance: ['Контемпорари'],
+    sports: ['Бокс', 'Бег'],
+    stunts: ['Сценический бой'],
+    driving: ['Категория B'],
+    other: ['Импровизация'],
   },
   works: [
     {
       id: 'preview-1',
       year: 2025,
-      title: 'SAMPLE SHORT FILM',
-      role: 'Lead (Preview)',
+      title: 'ПРИМЕР КОРОТКОМЕТРАЖНОГО ФИЛЬМА',
+      role: 'Главная роль (Превью)',
       format: 'Short Film',
-      director: 'Director Name',
+      director: 'Имя режиссёра',
       description:
         'Пример отображения расширенного описания проекта. Замените на реальные проекты в src/data/actor.ts.',
     },
     {
       id: 'preview-2',
       year: 2024,
-      title: 'SAMPLE THEATRE PRODUCTION',
-      role: 'Supporting (Preview)',
+      title: 'ПРИМЕР ТЕАТРАЛЬНОЙ ПОСТАНОВКИ',
+      role: 'Роль второго плана (Превью)',
       format: 'Theatre',
-      director: 'Stage Director',
+      director: 'Режиссёр постановки',
     },
   ],
   education: {
     entries: [
       {
         id: 'preview-edu-1',
-        institution: 'Acting Studio (Preview)',
-        course: 'Acting for Camera & Improvisation',
-        specialization: 'Screen Acting',
+        institution: 'Актёрская студия (Превью)',
+        course: 'Актёрское мастерство в кино и импровизация',
+        specialization: 'Киноактёр',
         year: '2024',
       },
     ],
     additionalTraining: [
       {
         id: 'preview-train-1',
-        title: 'Scene Study & Audition Intensive (Preview)',
+        title: 'Интенсив по работе на камеру и пробам (Превью)',
         year: '2025',
       },
     ],

@@ -33,9 +33,9 @@ export const About: React.FC<AboutProps> = ({ data }) => {
   const reducedMotion = useReducedMotion();
 
   const groups: ProfileGroup[] = [
-    { code: '01', title: 'PHYSICAL', rows: getPhysicalRows(data.physical) },
-    { code: '02', title: 'LANGUAGES', rows: getLanguageRows(data.languages) },
-    { code: '03', title: 'SPECIAL SKILLS', rows: getSkillRows(data.skills) },
+    { code: '01', title: 'ПАРАМЕТРЫ', rows: getPhysicalRows(data.physical) },
+    { code: '02', title: 'ЯЗЫКИ', rows: getLanguageRows(data.languages) },
+    { code: '03', title: 'НАВЫКИ', rows: getSkillRows(data.skills) },
   ].filter((g) => g.rows.length > 0);
 
   const education = getVisibleEducation(data.education);
@@ -270,7 +270,7 @@ export const About: React.FC<AboutProps> = ({ data }) => {
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-14">
                   <div className="lg:col-span-4">
                     <p className="text-[11px] font-medium tracking-[0.26em] text-[#B9A58A] uppercase">
-                      EDUCATION &amp; TRAINING
+                      ОБРАЗОВАНИЕ И ПОДГОТОВКА
                     </p>
                   </div>
 
@@ -328,7 +328,7 @@ export const About: React.FC<AboutProps> = ({ data }) => {
                         }
                       >
                         <p className="mb-3 text-[10px] tracking-[0.24em] text-[#858585] uppercase">
-                          Additional Training
+                          Дополнительное обучение
                         </p>
                         <ul className="space-y-2.5">
                           {education.additionalTraining.map((item) => (
