@@ -125,63 +125,63 @@ export interface ActorProfileData {
  */
 export const ACTOR_DATA: ActorProfileData = {
   physical: {
-    // heightCm: 180,
-    // weightKg: 72,
-    // clothingSize: 'M',
-    // shoeSize: '42',
+    heightCm: 180,
+    weightKg: 72,
+    clothingSize: 'M / L',
+    shoeSize: '42 EU',
     eyeColor: 'Dark Brown',
     hairColor: 'Black',
   },
 
   languages: {
     languages: [
-      // { language: 'Kazakh', proficiency: 'Native' },
-      // { language: 'Russian', proficiency: 'Native' },
+      { language: 'Russian', proficiency: 'Native' },
+      { language: 'English', proficiency: 'А2' },
     ],
     accents: [],
   },
 
   skills: {
     vocals: [],
-    dance: [],
-    sports: [],
+    dance: ['Танцевальный коллектив "Ажар" г.Омск'],
+    sports: ['Кикбоксинг, бокс'],
     stunts: [],
-    driving: [],
-    other: [],
+    driving: ['Вождение авто'],
+    other: ['Стрельба из пистолета, автомата АКМ'],
   },
 
   works: [
-    // {
-    //   id: 'work-1',
-    //   year: 2025,
-    //   title: 'PROJECT TITLE',
-    //   role: 'Lead / Character Name',
-    //   format: 'Short Film',
-    //   director: 'Director Name',
-    //   description: 'Short synopsis.',
-    //   poster: '/media/works/example.webp',
-    //   trailerUrl: 'https://...',
-    // },
+    {
+      id: 'work-1',
+      year: 2025,
+      title: 'PROJECT TITLE',
+      role: 'Lead / Character Name',
+      format: 'Short Film',
+      director: 'Director Name',
+      description: 'Short synopsis.',
+      poster: '/media/works/example.webp',
+      trailerUrl: 'https://...',
+    },
   ],
 
   education: {
     entries: [
-      // {
-      //   id: 'edu-1',
-      //   institution: 'University / Academy',
-      //   actingSchool: 'Studio Name',
-      //   course: 'Acting for Film',
-      //   specialization: 'Drama',
-      //   year: '2024',
-      // },
+      {
+        id: 'edu-1',
+        institution: 'University / Academy',
+        actingSchool: 'Studio Name',
+        course: 'Acting for Film',
+        specialization: 'Drama',
+        year: '2024',
+      },
     ],
     additionalTraining: [
-      // {
-      //   id: 'train-1',
-      //   title: 'Meisner Technique Intensive',
-      //   institution: 'Workshop / Coach',
-      //   year: '2025',
-      // },
+      {
+        id: 'train-1',
+        title: 'Meisner Technique Intensive',
+        institution: 'Workshop / Coach',
+        year: '2025',
+      },
     ],
   },
 
