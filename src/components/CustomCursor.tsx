@@ -27,6 +27,17 @@ export const CustomCursor: React.FC = () => {
     const onMouseMove = (e: MouseEvent) => {
       pos.x = e.clientX;
       pos.y = e.clientY;
+      const target = e.target as HTMLElement | null;
+      const inNativeArea = Boolean(target?.closest('[data-native-cursor="true"]'));
+      if (inNativeArea) {
+        if (isShown) {
+          isShown = false;
+          setVisible(false);
+          setLabel(null);
+        }
+        return;
+      }
+
       if (!isShown) {
         ring.x = pos.x;
         ring.y = pos.y;
@@ -34,7 +45,6 @@ export const CustomCursor: React.FC = () => {
         setVisible(true);
       }
 
-      const target = e.target as HTMLElement | null;
       const cursorEl = target?.closest<HTMLElement>('[data-cursor]');
       const nextLabel = cursorEl?.getAttribute('data-cursor') ?? null;
       setLabel((prev) => (prev === nextLabel ? prev : nextLabel));

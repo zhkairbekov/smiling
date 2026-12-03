@@ -137,10 +137,21 @@ export interface ActorContacts {
   };
 }
 
+export interface AboutVideoItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  /** Local video file in /public/media/video/ */
+  src: string;
+  poster?: string;
+  duration?: string;
+}
+
 export interface ActorProfileData {
   physical: PhysicalCharacteristics;
   languages: LanguagesAndAccents;
   skills: SkillsAndAbilities;
+  aboutVideos?: AboutVideoItem[];
   works: ActorWork[];
   education: EducationAndTraining;
   contacts: ActorContacts;
@@ -170,12 +181,31 @@ export const ACTOR_DATA: ActorProfileData = {
 
   skills: {
     vocals: [],
-    dance: ['казахские народные, русские народные, современка'],
+    dance: ['Казахские народные, русские народные, современка'],
     sports: ['Кикбоксинг, бокс'],
     stunts: [],
     driving: ['Вождение авто'],
     other: ['Стрельба из пистолета, автомата АКМ'],
   },
+
+  aboutVideos: [
+    {
+      id: 'about-video-1',
+      title: 'Видеовизитка 01',
+      subtitle: 'Алмат Смаилов · 01:18',
+      src: '/media/video/almat-1.mp4',
+      poster: '/media/about-video-1.webp',
+      duration: '01:18',
+    },
+    {
+      id: 'about-video-2',
+      title: 'Видеовизитка 02',
+      subtitle: 'Алмат Смаилов · 01:16',
+      src: '/media/video/almat-2.mp4',
+      poster: '/media/about-video-2.webp',
+      duration: '01:16',
+    },
+  ],
 
   works: [
     {
@@ -184,10 +214,10 @@ export const ACTOR_DATA: ActorProfileData = {
       title: 'Коба 2 сезон',
       role: 'Рабочий',
       format: 'Сериал',
-      director: 'Director Name',
+      director: '',
       description: 'Я отыгрывал рабочего и т.д.',
-      poster: '/media/works/example.webp',
-      trailerUrl: '',
+      poster: '',
+      trailerUrl: '/works/koba-2.mp4',
     },
     {
       id: 'work-2',
@@ -195,7 +225,7 @@ export const ACTOR_DATA: ActorProfileData = {
       title: 'BI Group',
       role: 'Папа',
       format: 'Реклама',
-      director: 'Director Name',
+      director: '',
       description: 'Я отыгрывал отца и т.д.',
       poster: '/media/bi-group.jpg',
       trailerUrl: 'https://www.instagram.com/reel/DfOoDFjNx56/?bqrl=MWpuOGRyZTRtcG8wMg==',
@@ -206,8 +236,8 @@ export const ACTOR_DATA: ActorProfileData = {
     entries: [
       {
         id: 'edu-1',
-        institution: 'Омский юридический колледж ',
-        actingSchool: 'Юрисприденция',
+        institution: 'Омский юридический колледж',
+        actingSchool: 'Юриспруденция',
         course: '',
         specialization: '',
         year: '2023',
@@ -337,7 +367,8 @@ export function normalizePublicPath(raw?: string): string | undefined {
   const trimmed = raw!.trim();
   if (isExternalUrl(trimmed)) return trimmed;
   const withoutPublic = trimmed.replace(/^\/?public(?=\/)/i, '');
-  return withoutPublic.startsWith('/') ? withoutPublic : `/${withoutPublic}`;
+  const withSlash = withoutPublic.startsWith('/') ? withoutPublic : `/${withoutPublic}`;
+  return encodeURI(withSlash);
 }
 
 export function resolveWorkVideo(work: ActorWork): {
@@ -429,6 +460,7 @@ export const PREVIEW_ACTOR_DATA: ActorProfileData = {
     driving: ['Категория B'],
     other: ['Импровизация'],
   },
+  aboutVideos: ACTOR_DATA.aboutVideos,
   works: [
     {
       id: 'preview-1',

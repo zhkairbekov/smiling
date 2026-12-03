@@ -168,7 +168,7 @@ export const Hero: React.FC<HeroProps> = ({
           {/* Quiet Desktop Scroll Cue */}
           <div
             ref={scrollCueRef}
-            className="hidden flex-col items-end gap-3 text-[11px] tracking-[0.22em] text-[#858585] uppercase lg:flex"
+            className="hidden flex-col items-end gap-3 text-[11px] tracking-[0.22em] text-[#9a9a9a] uppercase lg:flex"
           >
             <span>Вниз</span>
             <span className="relative block h-11 w-[1px] overflow-hidden bg-white/15">

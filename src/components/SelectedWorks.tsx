@@ -9,8 +9,8 @@ import {
   normalizePublicPath,
   resolveWorkVideo,
 } from '../data/actor';
-import { VideoModal } from './VideoModal';
 import { useReducedMotion } from '../hooks/useMotionPrefs';
+import { VideoModal } from './VideoModal';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -30,7 +30,7 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [failedMedia, setFailedMedia] = useState<Record<string, boolean>>({});
-  const [modalVideo, setModalVideo] = useState<ActiveModalVideo | null>(null);
+  const [activeVideo, setActiveVideo] = useState<ActiveModalVideo | null>(null);
   const reducedMotion = useReducedMotion();
 
   const visibleWorks = getVisibleWorks(works);
@@ -42,16 +42,16 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
       items.forEach((el, idx) => {
         gsap.fromTo(
           el,
-          { y: 22, opacity: 0 },
+          { y: 18, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.8,
-            delay: Math.min(idx * 0.05, 0.2),
+            duration: 0.75,
+            delay: Math.min(idx * 0.05, 0.15),
             ease: 'power3.out',
             scrollTrigger: {
               trigger: el,
-              start: 'top 88%',
+              start: 'top 96%',
               once: true,
             },
           }
@@ -84,26 +84,28 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
           {/* Cinema Credits List */}
           <div className="border-t border-white/[0.08]">
             {visibleWorks.map((work) => {
-              const previewMedia = normalizePublicPath(work.poster || work.still);
-              const showPreviewMedia = Boolean(previewMedia && !failedMedia[work.id]);
+              const rawPreview = work.poster || work.still;
+              const previewMedia = normalizePublicPath(rawPreview);
+              const showPreview = Boolean(previewMedia && !failedMedia[work.id]);
               const { localVideoSrc, externalVideoUrl } = resolveWorkVideo(work);
               const hasExtra = Boolean(
                 work.description ||
-                  showPreviewMedia ||
+                  showPreview ||
                   localVideoSrc ||
                   externalVideoUrl ||
                   work.projectUrl
               );
               const isExpanded = expandedId === work.id;
               const isDimmed = hoveredId !== null && hoveredId !== work.id;
+              const formatLabel = WORK_FORMAT_LABELS[work.format] ?? work.format;
 
               const openLocalVideo = () => {
                 if (!localVideoSrc) return;
-                setModalVideo({
+                setActiveVideo({
                   src: localVideoSrc,
                   title: work.title,
-                  subtitle: `${work.year} — ${WORK_FORMAT_LABELS[work.format] ?? work.format}`,
-                  poster: showPreviewMedia ? previewMedia : undefined,
+                  subtitle: `${work.year} · ${formatLabel} · ${work.role}`,
+                  poster: showPreview ? previewMedia : undefined,
                 });
               };
 
@@ -119,9 +121,7 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
                   <div
                     onClick={() => {
                       if (hasExtra) {
-                        setExpandedId((prev) =>
-                          prev === work.id ? null : work.id
-                        );
+                        setExpandedId((prev) => (prev === work.id ? null : work.id));
                       }
                     }}
                     role={hasExtra ? 'button' : undefined}
@@ -130,9 +130,7 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
                     onKeyDown={(e) => {
                       if (hasExtra && (e.key === 'Enter' || e.key === ' ')) {
                         e.preventDefault();
-                        setExpandedId((prev) =>
-                          prev === work.id ? null : work.id
-                        );
+                        setExpandedId((prev) => (prev === work.id ? null : work.id));
                       }
                     }}
                     data-cursor={hasExtra ? 'ДЕТАЛИ' : undefined}
@@ -140,14 +138,25 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
                       hasExtra ? 'cursor-pointer' : ''
                     }`}
                   >
-                    {/* Year + Title */}
-                    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-6 lg:col-span-6">
-                      <span className="shrink-0 text-xs font-medium tracking-[0.22em] text-[#B9A58A]">
-                        {work.year}
-                      </span>
-                      <h3 className="font-display text-2xl font-light tracking-[-0.015em] text-[#F5F5F5] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1.5 sm:text-3xl">
-                        {work.title}
-                      </h3>
+                    {/* Year + Title + Mobile Expand Arrow */}
+                    <div className="flex items-start justify-between gap-4 lg:col-span-6">
+                      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-6">
+                        <span className="shrink-0 text-xs font-medium tracking-[0.22em] text-[#B9A58A]">
+                          {work.year}
+                        </span>
+                        <h3 className="font-display text-2xl font-light tracking-[-0.015em] text-[#F5F5F5] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1.5 sm:text-3xl">
+                          {work.title}
+                        </h3>
+                      </div>
+
+                      {hasExtra && (
+                        <ArrowUpRight
+                          aria-hidden="true"
+                          className={`mt-1 h-4 w-4 shrink-0 text-[#858585] transition-[transform,color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] lg:hidden ${
+                            isExpanded ? 'rotate-90 text-[#B9A58A]' : ''
+                          }`}
+                        />
+                      )}
                     </div>
 
                     {/* Role / Format / Director */}
@@ -166,7 +175,7 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
                           Формат
                         </span>
                         <span className="mt-1 block text-sm font-light text-[#F5F5F5]/85">
-                          {WORK_FORMAT_LABELS[work.format] ?? work.format}
+                          {formatLabel}
                         </span>
                       </div>
 
@@ -199,7 +208,7 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
                   {/* Expandable Project Details */}
                   {hasExtra && isExpanded && (
                     <div className="modal-panel grid grid-cols-1 gap-6 pb-8 pt-1 lg:grid-cols-12 lg:gap-8">
-                      <div className="lg:col-span-6 lg:col-start-2">
+                      <div className="lg:col-span-6 lg:pl-[4.75rem]">
                         {work.description && (
                           <p className="max-w-xl text-sm font-light leading-[1.7] text-[#F5F5F5]/75 sm:text-[15px]">
                             {work.description}
@@ -208,18 +217,20 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
 
                         {(localVideoSrc || externalVideoUrl || work.projectUrl) && (
                           <div className="mt-5 flex flex-wrap items-center gap-6">
+                            {/* Local video file -> Custom modal player */}
                             {localVideoSrc && (
                               <button
                                 type="button"
                                 onClick={openLocalVideo}
                                 data-cursor="ВИДЕО"
-                                className="btn-tactile group inline-flex items-center gap-2.5 border border-[#B9A58A]/60 bg-[#080808] px-5 py-2.5 text-xs font-medium tracking-[0.18em] text-[#F5F5F5] uppercase hover:border-[#B9A58A] hover:bg-[#B9A58A] hover:text-[#080808]"
+                                className="btn-tactile inline-flex items-center gap-2.5 border border-[#B9A58A]/60 bg-[#B9A58A]/10 px-4 py-2.5 text-xs tracking-[0.18em] text-[#B9A58A] uppercase transition-colors hover:bg-[#B9A58A] hover:text-[#080808]"
                               >
                                 <Play className="h-3.5 w-3.5 fill-current" />
                                 <span>Смотреть видео</span>
                               </button>
                             )}
 
+                            {/* External link -> Opens in new tab */}
                             {externalVideoUrl && (
                               <a
                                 href={externalVideoUrl}
@@ -239,7 +250,6 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
                                 href={work.projectUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                data-cursor="ОТКРЫТЬ"
                                 className="link-editorial text-xs tracking-[0.18em] text-[#F5F5F5]/80 uppercase hover:text-[#B9A58A]"
                               >
                                 <span>О проекте</span>
@@ -250,14 +260,14 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
                         )}
                       </div>
 
-                      {showPreviewMedia && previewMedia && (
+                      {showPreview && previewMedia && (
                         <div className="lg:col-span-4 lg:col-start-9">
                           {localVideoSrc ? (
                             <button
                               type="button"
                               onClick={openLocalVideo}
                               data-cursor="ВИДЕО"
-                              aria-label={`Смотреть видео: ${work.title}`}
+                              aria-label={`Воспроизвести видео — ${work.title}`}
                               className="group relative block w-full overflow-hidden bg-[#111111] ring-1 ring-inset ring-white/[0.08]"
                             >
                               <img
@@ -273,7 +283,7 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
                                 }
                                 className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
                               />
-                              <span className="absolute inset-0 flex items-center justify-center bg-[#080808]/35 transition-colors duration-300 group-hover:bg-[#080808]/20">
+                              <span className="absolute inset-0 flex items-center justify-center bg-[#080808]/35 transition-colors group-hover:bg-[#080808]/20">
                                 <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#B9A58A]/80 bg-[#080808]/65 text-[#F5F5F5] backdrop-blur-sm transition-colors group-hover:bg-[#B9A58A] group-hover:text-[#080808]">
                                   <Play className="ml-0.5 h-4 w-4 fill-current" />
                                 </span>
@@ -307,14 +317,16 @@ export const SelectedWorks: React.FC<SelectedWorksProps> = ({ works }) => {
         </div>
       </section>
 
-      <VideoModal
-        isOpen={Boolean(modalVideo)}
-        src={modalVideo?.src ?? ''}
-        title={modalVideo?.title ?? ''}
-        subtitle={modalVideo?.subtitle}
-        poster={modalVideo?.poster}
-        onClose={() => setModalVideo(null)}
-      />
+      {activeVideo && (
+        <VideoModal
+          isOpen
+          src={activeVideo.src}
+          title={activeVideo.title}
+          subtitle={activeVideo.subtitle}
+          poster={activeVideo.poster}
+          onClose={() => setActiveVideo(null)}
+        />
+      )}
     </>
   );
 };

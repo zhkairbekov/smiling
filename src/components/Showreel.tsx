@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Play, X, ExternalLink, Maximize2, Loader2 } from 'lucide-react';
+import { Play, ExternalLink } from 'lucide-react';
 import { PORTFOLIO_CONFIG } from '../config/portfolio';
 import { Magnetic } from './Magnetic';
+import { VideoModal } from './VideoModal';
 import { useReducedMotion } from '../hooks/useMotionPrefs';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -22,8 +23,6 @@ export const Showreel: React.FC<ShowreelProps> = ({
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLButtonElement>(null);
-  const modalBoxRef = useRef<HTMLDivElement>(null);
-  const [iframeLoaded, setIframeLoaded] = useState(false);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -69,41 +68,6 @@ export const Showreel: React.FC<ShowreelProps> = ({
 
     return () => ctx.revert();
   }, [reducedMotion]);
-
-  const handleClose = () => {
-    setIframeLoaded(false);
-    onClose();
-  };
-
-  // Manage keyboard Escape & body scroll lock when modal is open
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIframeLoaded(false);
-        onClose();
-      }
-    };
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [isOpen, onClose]);
-
-  const handleFullscreen = () => {
-    const el = modalBoxRef.current;
-    if (!el) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    } else if (el.requestFullscreen) {
-      el.requestFullscreen().catch(() => {});
-    }
-  };
 
   return (
     <>
@@ -171,7 +135,7 @@ export const Showreel: React.FC<ShowreelProps> = ({
             {/* Quiet bottom caption inside frame on sm+ only so mobile poster stays uncluttered */}
             <div className="hidden sm:flex absolute inset-x-0 bottom-0 items-center justify-between px-8 py-6">
               <span className="text-[11px] font-medium tracking-[0.24em] text-[#F5F5F5]/85 uppercase">
-                Актёрская игра и импровизация
+                {PORTFOLIO_CONFIG.showreel.subtitle}
               </span>
               <span className="text-[11px] tracking-[0.2em] text-[#B9A58A] uppercase">
                 Смотреть шоурил
@@ -181,79 +145,16 @@ export const Showreel: React.FC<ShowreelProps> = ({
         </div>
       </section>
 
-      {/* Cinematic Fullscreen Video Modal */}
+      {/* Local Showreel in unified YouTube-style VideoModal */}
       {isOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Шоурил Алмата"
-          onClick={handleClose}
-          className="modal-backdrop fixed inset-0 z-[80] flex items-center justify-center bg-[#080808]/95 p-4 backdrop-blur-md sm:p-8"
-        >
-          <div
-            ref={modalBoxRef}
-            onClick={(e) => e.stopPropagation()}
-            className="modal-panel relative flex w-full max-w-[1200px] flex-col overflow-hidden border border-white/[0.1] bg-[#080808] shadow-2xl"
-          >
-            {/* Top Bar */}
-            <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3 sm:px-6 sm:py-4">
-              <span className="font-display text-xs tracking-[0.24em] text-[#F5F5F5]/90 uppercase">
-                {PORTFOLIO_CONFIG.actor.nameLatin} — ШОУРИЛ
-              </span>
-
-              <div className="flex items-center gap-3 sm:gap-5">
-                <a
-                  href={PORTFOLIO_CONFIG.showreel.directUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.16em] text-[#858585] uppercase transition-colors hover:text-[#B9A58A]"
-                >
-                  <span className="hidden sm:inline">Открыть на Диске</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-
-                <button
-                  type="button"
-                  onClick={handleFullscreen}
-                  aria-label="На весь экран"
-                  className="btn-tactile inline-flex h-8 w-8 items-center justify-center text-[#858585] transition-colors hover:text-[#F5F5F5]"
-                >
-                  <Maximize2 className="h-4 w-4" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  aria-label="Закрыть плеер"
-                  className="btn-tactile inline-flex h-8 w-8 items-center justify-center text-[#F5F5F5] transition-colors hover:text-[#B9A58A]"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-            </div>
-
-            {/* 16:9 Responsive Player Container */}
-            <div className="relative aspect-video w-full bg-[#080808]">
-              {!iframeLoaded && (
-                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#080808]">
-                  <Loader2 className="h-6 w-6 animate-spin text-[#B9A58A]" />
-                  <span className="text-[11px] tracking-[0.22em] text-[#858585] uppercase">
-                    Загрузка видео
-                  </span>
-                </div>
-              )}
-
-              <iframe
-                src={PORTFOLIO_CONFIG.showreel.embedUrl}
-                title="Алмат — шоурил и актёрская импровизация"
-                allow="autoplay; fullscreen"
-                allowFullScreen
-                onLoad={() => setIframeLoaded(true)}
-                className="h-full w-full border-0"
-              />
-            </div>
-          </div>
-        </div>
+        <VideoModal
+          isOpen={isOpen}
+          src={PORTFOLIO_CONFIG.showreel.videoSrc}
+          title={`${PORTFOLIO_CONFIG.actor.nameLatin} — ШОУРИЛ`}
+          subtitle={PORTFOLIO_CONFIG.showreel.subtitle}
+          poster={PORTFOLIO_CONFIG.showreel.poster}
+          onClose={onClose}
+        />
       )}
     </>
   );

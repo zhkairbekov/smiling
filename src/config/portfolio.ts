@@ -35,8 +35,10 @@ export const PORTFOLIO_CONFIG = {
   },
   showreel: {
     title: 'В ДВИЖЕНИИ.',
+    subtitle: 'Актёрская игра и импровизация',
     poster: '/media/showreel-poster.webp',
     posterAlt: 'Кадр из актёрского шоурила Алмата',
+    videoSrc: '/media/video/praktikum.mp4',
     driveFileId: '1NY2PK3OCmCVQduhOVlIZCCa40rofl8Se',
     embedUrl:
       'https://drive.google.com/file/d/1NY2PK3OCmCVQduhOVlIZCCa40rofl8Se/preview',

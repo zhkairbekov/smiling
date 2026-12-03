@@ -1,16 +1,20 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Play } from 'lucide-react';
 import { PORTFOLIO_CONFIG } from '../config/portfolio';
 import {
+  type AboutVideoItem,
   type ActorProfileData,
   type ProfileRow,
   getLanguageRows,
   getPhysicalRows,
   getSkillRows,
   getVisibleEducation,
+  normalizePublicPath,
 } from '../data/actor';
 import { useReducedMotion } from '../hooks/useMotionPrefs';
+import { VideoModal } from './VideoModal';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -30,6 +34,7 @@ export const About: React.FC<AboutProps> = ({ data }) => {
   const imgRef = useRef<HTMLImageElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const detailsRef = useRef<HTMLDivElement>(null);
+  const [activeVideo, setActiveVideo] = useState<AboutVideoItem | null>(null);
   const reducedMotion = useReducedMotion();
 
   const groups: ProfileGroup[] = [
@@ -39,9 +44,13 @@ export const About: React.FC<AboutProps> = ({ data }) => {
   ].filter((g) => g.rows.length > 0);
 
   const education = getVisibleEducation(data.education);
+  const aboutVideos = (data.aboutVideos ?? []).filter((v) => v.src?.trim());
   const isCompactInline = groups.length === 1 && !education.hasAny;
   const hasBottomDetails =
-    (groups.length > 1 || (groups.length === 1 && education.hasAny) || (groups.length === 0 && education.hasAny));
+    groups.length > 1 ||
+    (groups.length === 1 && education.hasAny) ||
+    (groups.length === 0 && education.hasAny) ||
+    aboutVideos.length > 0;
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -247,7 +256,7 @@ export const About: React.FC<AboutProps> = ({ data }) => {
                             {row.label}
                           </dt>
                           {row.value && (
-                            <dd className="text-right text-sm font-light text-[#F5F5F5]/90 sm:text-[15px]">
+                            <dd className="text-right text-sm font-light leading-relaxed text-[#F5F5F5]/90 sm:text-[15px]">
                               {row.value}
                             </dd>
                           )}
@@ -359,9 +368,91 @@ export const About: React.FC<AboutProps> = ({ data }) => {
                 </div>
               </div>
             )}
+            {aboutVideos.length > 0 && (
+              <div
+                className={`js-about-detail-reveal ${
+                  groups.length > 0 || education.hasAny
+                    ? 'mt-16 border-t border-white/[0.08] pt-12 sm:mt-20 sm:pt-14'
+                    : ''
+                }`}
+              >
+                <div className="mb-8 flex items-baseline justify-between gap-4">
+                  <p className="text-[11px] font-medium tracking-[0.26em] text-[#B9A58A] uppercase">
+                    ВИДЕОВИЗИТКИ
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-10">
+                  {aboutVideos.map((vid) => {
+                    const posterSrc = normalizePublicPath(vid.poster);
+                    return (
+                      <button
+                        key={vid.id}
+                        type="button"
+                        onClick={() => setActiveVideo(vid)}
+                        data-cursor="ВИДЕО"
+                        aria-label={`Смотреть: ${vid.title}`}
+                        className="group relative block w-full text-left focus-visible:outline-[#B9A58A]"
+                      >
+                        <div className="relative aspect-video w-full overflow-hidden bg-[#111111] ring-1 ring-inset ring-white/[0.08]">
+                          {posterSrc ? (
+                            <img
+                              src={posterSrc}
+                              alt={vid.title}
+                              loading="lazy"
+                              decoding="async"
+                              className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
+                            />
+                          ) : (
+                            <div className="h-full w-full bg-[#111111]" />
+                          )}
+
+                          <div
+                            aria-hidden="true"
+                            className="absolute inset-0 bg-gradient-to-t from-[#080808]/70 via-[#080808]/20 to-transparent transition-opacity duration-300 group-hover:opacity-80"
+                          />
+
+                          <span className="absolute inset-0 flex items-center justify-center">
+                            <span className="btn-tactile flex h-14 w-14 items-center justify-center rounded-full border border-[#B9A58A]/80 bg-[#080808]/65 text-[#F5F5F5] backdrop-blur-md transition-[background-color,color,transform] duration-300 group-hover:scale-105 group-hover:bg-[#B9A58A] group-hover:text-[#080808] sm:h-16 sm:w-16">
+                              <Play className="ml-0.5 h-5 w-5 fill-current" />
+                            </span>
+                          </span>
+
+                          {vid.duration && (
+                            <span className="absolute right-4 bottom-3.5 text-[11px] tracking-[0.18em] text-[#F5F5F5]/85 tabular-nums">
+                              {vid.duration}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="mt-3.5 flex items-baseline justify-between gap-4">
+                          <span className="font-display text-lg font-light tracking-[-0.01em] text-[#F5F5F5] transition-colors duration-200 group-hover:text-[#B9A58A]">
+                            {vid.title}
+                          </span>
+                          <span className="text-[10px] tracking-[0.22em] text-[#858585] uppercase transition-colors duration-200 group-hover:text-[#F5F5F5]">
+                            Смотреть
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
+
+      {activeVideo && (
+        <VideoModal
+          isOpen
+          src={normalizePublicPath(activeVideo.src) ?? activeVideo.src}
+          title={activeVideo.title}
+          subtitle={activeVideo.subtitle}
+          poster={normalizePublicPath(activeVideo.poster)}
+          onClose={() => setActiveVideo(null)}
+        />
+      )}
     </section>
   );
 };

@@ -23,6 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 
-# Raw local source media (>100MB GitHub limit)
+# Raw unused local source photos
 public/media/photo/
-public/media/video/
+**/.DS_Store
