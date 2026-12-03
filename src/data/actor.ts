@@ -163,14 +163,25 @@ export const ACTOR_DATA: ActorProfileData = {
   works: [
     {
       id: 'work-1',
-      year: 2025,
-      title: 'PROJECT TITLE',
-      role: 'Lead / Character Name',
-      format: 'Short Film',
+      year: 2026,
+      title: 'Коба 2 сезон',
+      role: 'Рабочий',
+      format: 'Сериал',
       director: 'Director Name',
-      description: 'Short synopsis.',
+      description: 'Я отыгрывал рабочего и т.д.',
       poster: '/media/works/example.webp',
-      trailerUrl: 'https://...',
+      trailerUrl: '',
+    },
+    {
+      id: 'work-2',
+      year: 2026,
+      title: 'BI Group',
+      role: 'Папа',
+      format: 'Реклама',
+      director: 'Director Name',
+      description: 'Я отыгрывал отца и т.д.',
+      poster: '/media/bi-group.jpg',
+      trailerUrl: 'https://www.instagram.com/reel/DfOoDFjNx56/?bqrl=MWpuOGRyZTRtcG8wMg==',
     },
   ],
 
@@ -178,21 +189,21 @@ export const ACTOR_DATA: ActorProfileData = {
     entries: [
       {
         id: 'edu-1',
-        institution: 'University / Academy',
-        actingSchool: 'Studio Name',
-        course: 'Acting for Film',
-        specialization: 'Drama',
-        year: '2024',
+        institution: 'Омский юридический колледж ',
+        actingSchool: 'Юрисприденция',
+        course: '',
+        specialization: '',
+        year: '2023',
       },
     ],
-    additionalTraining: [
-      {
-        id: 'train-1',
-        title: 'Meisner Technique Intensive',
-        institution: 'Workshop / Coach',
-        year: '2025',
-      },
-    ],
+    // additionalTraining: [
+    //   {
+    //     id: 'train-1',
+    //     title: 'Meisner Technique Intensive',
+    //     institution: 'Workshop / Coach',
+    //     year: '2025',
+    //   },
+    // ],
   },
 
   contacts: {
