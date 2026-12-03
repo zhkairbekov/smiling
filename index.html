@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru" class="bg-[#080808] text-[#F5F5F5]">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ALMAT — Actor Portfolio</title>
+    <meta
+      name="description"
+      content="ALMAT — Actor & Artist. Cinematic portfolio, showreel, selected portraits, and casting contact."
+    />
+    <meta name="theme-color" content="#080808" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ALMAT — Actor Portfolio" />
+    <meta
+      property="og:description"
+      content="Открыт к новым ролям, историям и творческим экспериментам."
+    />
+    <meta property="og:image" content="/media/hero-portrait.webp" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ALMAT — Actor Portfolio" />
+    <meta
+      name="twitter:description"
+      content="Открыт к новым ролям, историям и творческим экспериментам."
+    />
+    <meta name="twitter:image" content="/media/hero-portrait.webp" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Preload critical hero portrait -->
+    <link rel="preload" as="image" href="/media/hero-portrait.webp" type="image/webp" fetchpriority="high" />
+
+    <!-- Fonts: Raleway (Display Grotesque, Cyrillic + Latin) & Manrope (Body Grotesque, Cyrillic + Latin) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&family=Raleway:wght@200;300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#080808] text-[#F5F5F5] antialiased selection:bg-[#B9A58A]/30 selection:text-[#F5F5F5]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

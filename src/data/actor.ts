@@ -1,0 +1,322 @@
+/**
+ * Centralized Casting & Actor Profile Data — ALMAT
+ *
+ * Edit values below to automatically populate sections on the website.
+ * Any empty string, undefined value, or empty array is automatically hidden
+ * from the published interface (no "N/A", "Unknown", or placeholders).
+ */
+
+export type WorkFormat =
+  | 'Film'
+  | 'TV Series'
+  | 'Short Film'
+  | 'Theatre'
+  | 'Commercial'
+  | 'Music Video'
+  | 'Other';
+
+export interface PhysicalCharacteristics {
+  /** Height in cm, e.g. 182 */
+  heightCm?: number;
+  /** Weight in kg, e.g. 74 */
+  weightKg?: number;
+  /** Clothing size, e.g. "M / 48" */
+  clothingSize?: string;
+  /** Shoe size (EU), e.g. "42" */
+  shoeSize?: string;
+  /** Eye color, e.g. "Dark Brown" */
+  eyeColor?: string;
+  /** Hair color, e.g. "Black" */
+  hairColor?: string;
+}
+
+export interface LanguageItem {
+  language: string;
+  /** e.g. "Native", "Fluent", "Conversational" */
+  proficiency?: string;
+}
+
+export interface LanguagesAndAccents {
+  languages?: LanguageItem[];
+  /** e.g. ["Central Asian", "Russian", "General American"] */
+  accents?: string[];
+}
+
+export interface SkillsAndAbilities {
+  vocals?: string[];
+  dance?: string[];
+  sports?: string[];
+  stunts?: string[];
+  /** e.g. ["Category B (Manual & Automatic)"] */
+  driving?: string[];
+  other?: string[];
+}
+
+export interface ActorWork {
+  id: string;
+  year: string | number;
+  title: string;
+  role: string;
+  format: WorkFormat;
+  director?: string;
+  description?: string;
+  /** Path to real project poster (e.g. "/media/works/poster.webp") */
+  poster?: string;
+  /** Path to real behind-the-scenes or still photo */
+  still?: string;
+  trailerUrl?: string;
+  projectUrl?: string;
+}
+
+export interface EducationEntry {
+  id: string;
+  institution?: string;
+  actingSchool?: string;
+  course?: string;
+  specialization?: string;
+  year?: string;
+}
+
+export interface AdditionalTrainingEntry {
+  id: string;
+  title: string;
+  institution?: string;
+  year?: string;
+}
+
+export interface EducationAndTraining {
+  entries?: EducationEntry[];
+  additionalTraining?: AdditionalTrainingEntry[];
+}
+
+export interface ActorContacts {
+  phone?: string;
+  phoneHref?: string;
+  email?: string;
+  whatsapp?: {
+    label: string;
+    handle: string;
+    href: string;
+  };
+  instagram?: {
+    label: string;
+    handle: string;
+    href: string;
+  };
+  telegram?: {
+    label: string;
+    handle: string;
+    href: string;
+  };
+}
+
+export interface ActorProfileData {
+  physical: PhysicalCharacteristics;
+  languages: LanguagesAndAccents;
+  skills: SkillsAndAbilities;
+  works: ActorWork[];
+  education: EducationAndTraining;
+  contacts: ActorContacts;
+}
+
+/**
+ * REAL VERIFIED DATA ONLY.
+ * Leave unknown fields empty until confirmed by Almat.
+ */
+export const ACTOR_DATA: ActorProfileData = {
+  physical: {
+    // heightCm: 180,
+    // weightKg: 72,
+    // clothingSize: 'M',
+    // shoeSize: '42',
+    // eyeColor: 'Dark Brown',
+    // hairColor: 'Black',
+  },
+
+  languages: {
+    languages: [
+      // { language: 'Kazakh', proficiency: 'Native' },
+      // { language: 'Russian', proficiency: 'Native' },
+    ],
+    accents: [],
+  },
+
+  skills: {
+    vocals: [],
+    dance: [],
+    sports: [],
+    stunts: [],
+    driving: [],
+    other: [],
+  },
+
+  works: [
+    // {
+    //   id: 'work-1',
+    //   year: 2025,
+    //   title: 'PROJECT TITLE',
+    //   role: 'Lead / Character Name',
+    //   format: 'Short Film',
+    //   director: 'Director Name',
+    //   description: 'Short synopsis.',
+    //   poster: '/media/works/example.webp',
+    //   trailerUrl: 'https://...',
+    // },
+  ],
+
+  education: {
+    entries: [
+      // {
+      //   id: 'edu-1',
+      //   institution: 'University / Academy',
+      //   actingSchool: 'Studio Name',
+      //   course: 'Acting for Film',
+      //   specialization: 'Drama',
+      //   year: '2024',
+      // },
+    ],
+    additionalTraining: [
+      // {
+      //   id: 'train-1',
+      //   title: 'Meisner Technique Intensive',
+      //   institution: 'Workshop / Coach',
+      //   year: '2025',
+      // },
+    ],
+  },
+
+  contacts: {
+    phone: '+7 705 701 97 99',
+    phoneHref: 'tel:+77057019799',
+    email: '',
+    whatsapp: {
+      label: 'WhatsApp',
+      handle: '+7 705 701 97 99',
+      href: 'https://wa.me/77057019799',
+    },
+    instagram: {
+      label: 'Instagram',
+      handle: '@smiling_almat',
+      href: 'https://www.instagram.com/smiling_almat/',
+    },
+    telegram: {
+      label: 'Telegram',
+      handle: '@s_almat',
+      href: 'https://t.me/s_almat/',
+    },
+  },
+};
+
+/* ---------- Filtering & Visibility Helpers ---------- */
+
+const hasText = (val?: string | number | null): boolean => {
+  if (val === undefined || val === null) return false;
+  return String(val).trim().length > 0;
+};
+
+const cleanList = (items?: string[]): string[] =>
+  (items ?? []).map((s) => s.trim()).filter(Boolean);
+
+export interface ProfileRow {
+  label: string;
+  value: string;
+}
+
+export function getPhysicalRows(p: PhysicalCharacteristics): ProfileRow[] {
+  const rows: ProfileRow[] = [];
+  if (typeof p.heightCm === 'number' && p.heightCm > 0) {
+    rows.push({ label: 'Height', value: `${p.heightCm} cm` });
+  }
+  if (typeof p.weightKg === 'number' && p.weightKg > 0) {
+    rows.push({ label: 'Weight', value: `${p.weightKg} kg` });
+  }
+  if (hasText(p.clothingSize)) {
+    rows.push({ label: 'Clothing', value: p.clothingSize!.trim() });
+  }
+  if (hasText(p.shoeSize)) {
+    rows.push({ label: 'Shoe Size', value: p.shoeSize!.trim() });
+  }
+  if (hasText(p.eyeColor)) {
+    rows.push({ label: 'Eyes', value: p.eyeColor!.trim() });
+  }
+  if (hasText(p.hairColor)) {
+    rows.push({ label: 'Hair', value: p.hairColor!.trim() });
+  }
+  return rows;
+}
+
+export function getLanguageRows(l: LanguagesAndAccents): ProfileRow[] {
+  const rows: ProfileRow[] = [];
+  const validLangs = (l.languages ?? []).filter((item) => hasText(item.language));
+  validLangs.forEach((item) => {
+    rows.push({
+      label: item.language.trim(),
+      value: hasText(item.proficiency) ? item.proficiency!.trim() : '',
+    });
+  });
+
+  const validAccents = cleanList(l.accents);
+  if (validAccents.length > 0) {
+    rows.push({
+      label: 'Accents',
+      value: validAccents.join(', '),
+    });
+  }
+  return rows;
+}
+
+export function getSkillRows(s: SkillsAndAbilities): ProfileRow[] {
+  const rows: ProfileRow[] = [];
+  const pairs: Array<[string, string[] | undefined]> = [
+    ['Vocals', s.vocals],
+    ['Dance', s.dance],
+    ['Sports', s.sports],
+    ['Stunts', s.stunts],
+    ['Driving', s.driving],
+    ['Other', s.other],
+  ];
+  for (const [label, list] of pairs) {
+    const cleaned = cleanList(list);
+    if (cleaned.length > 0) {
+      rows.push({ label, value: cleaned.join(', ') });
+    }
+  }
+  return rows;
+}
+
+export function getVisibleWorks(works: ActorWork[]): ActorWork[] {
+  return works.filter(
+    (w) => hasText(w.title) && hasText(w.year) && hasText(w.role)
+  );
+}
+
+export function getVisibleEducation(edu: EducationAndTraining) {
+  const entries = (edu.entries ?? []).filter(
+    (e) =>
+      hasText(e.institution) ||
+      hasText(e.actingSchool) ||
+      hasText(e.course) ||
+      hasText(e.specialization)
+  );
+  const additionalTraining = (edu.additionalTraining ?? []).filter((t) =>
+    hasText(t.title)
+  );
+  return {
+    entries,
+    additionalTraining,
+    hasAny: entries.length > 0 || additionalTraining.length > 0,
+  };
+}
+
+export function hasAnyProfileData(data: ActorProfileData): boolean {
+  return (
+    getPhysicalRows(data.physical).length > 0 ||
+    getLanguageRows(data.languages).length > 0 ||
+    getSkillRows(data.skills).length > 0 ||
+    getVisibleEducation(data.education).hasAny
+  );
+}
+
+export function hasAnyWorksData(data: ActorProfileData): boolean {
+  return getVisibleWorks(data.works).length > 0;
+}
